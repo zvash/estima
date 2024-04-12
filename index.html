@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تخمین زمان پروژه در شرایط ابهام</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Light.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+
+:root{
+  --paper:#F3EAD3; --paper-2:#E9DDBD; --cream:#FBF6E8; --card:#FFFBF0;
+  --ink:#2F2B22; --ink-soft:#5E5747; --ink-faint:#8C8370;
+  --green:#3C5A35; --green-2:#5F8350; --sage:#A9BE91; --sage-l:#DCE6CB;
+  --yellow:#EFC03E; --yellow-l:#F8E4A4; --orange:#D7773A; --orange-l:#F4C9A6;
+  --red:#B9523A;
+  --r1:22px 7px 24px 9px / 9px 24px 7px 22px;
+  --r2:9px 24px 8px 20px / 22px 8px 24px 9px;
+  --shadow:5px 5px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  margin:0;font-family:"Vazirmatn",Tahoma,sans-serif;font-size:17.5px;line-height:1.95;color:var(--ink);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .12  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  letter-spacing:0;
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+p{margin:0 0 1em}
+b,strong{font-weight:800}
+a{color:var(--green)}
+.lt{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+bdi{unicode-bidi:isolate}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* ---------- nav ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(243,234,211,.93);backdrop-filter:blur(6px);border-bottom:2.5px solid var(--ink)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:var(--r1);white-space:nowrap;border:2px solid transparent}
+.nav a:hover,.nav a.on{background:var(--yellow);border-color:var(--ink)}
+.progress{position:absolute;bottom:-2.5px;inset-inline-start:0;height:4px;background:var(--green-2);width:0}
+.stepdots{position:fixed;inset-inline-start:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:7px}
+.stepdots a{width:30px;height:30px;display:grid;place-items:center;font-size:13px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:50% 46% 52% 48%;transition:.2s}
+.stepdots a.on{background:var(--yellow);transform:scale(1.18)}
+.stepdots a.calc{border-style:dashed}
+@media (max-width:1300px){.stepdots{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:70px 0 90px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.kicker{display:inline-block;font-weight:800;font-size:15px;background:var(--sage);border:2px solid var(--ink);padding:3px 16px;border-radius:var(--r2);transform:rotate(-2deg)}
+.hero h1{font-size:clamp(36px,5.4vw,64px);line-height:1.35;font-weight:900;margin:18px 0 18px;color:var(--green)}
+.hero h1 .hl{background:linear-gradient(transparent 58%,var(--yellow) 58%,var(--yellow) 90%,transparent 90%);padding:0 6px}
+.hero .lead{font-size:19px;color:var(--ink-soft);max-width:560px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+.btn{font-family:inherit;font-weight:800;font-size:16px;color:var(--ink);background:var(--yellow);border:2.5px solid var(--ink);border-radius:var(--r1);padding:10px 24px;text-decoration:none;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s, box-shadow .15s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.ghost{background:var(--cream)}
+.btn.green{background:var(--green-2);color:#fff}
+.btn.small{font-size:14px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.hero-card{position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:8px 8px 0 var(--green);padding:18px 18px 10px;transform:rotate(1.2deg)}
+.hero-card .tape{position:absolute;top:-16px;inset-inline-start:42%;width:110px;height:30px;background:rgba(239,192,62,.75);transform:rotate(-4deg);border:1px dashed rgba(0,0,0,.25)}
+.hero-card figcaption{font-size:15px;color:var(--ink-soft);padding:4px 6px 6px}
+.doodle{position:absolute;pointer-events:none;color:var(--green-2)}
+.doodle.y{color:var(--yellow)}
+.doodle.o{color:var(--orange)}
+.float{animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-10px) rotate(6deg)}}
+.spin{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- sections ---------- */
+section{position:relative;padding:64px 0}
+section.band{background:var(--paper-2);border-block:2.5px solid var(--ink)}
+section.band-green{background:var(--sage-l);border-block:2.5px solid var(--ink)}
+.sec-title{display:flex;align-items:flex-start;gap:16px;margin-bottom:26px}
+.sec-title h2{margin:0;font-size:clamp(27px,3.4vw,40px);line-height:1.45;font-weight:900;color:var(--green)}
+.sec-title h2 .hl{background:linear-gradient(transparent 60%,var(--yellow-l) 60%,var(--yellow-l) 92%,transparent 92%)}
+.squiggle{display:block;width:180px;height:14px;margin-top:2px;color:var(--yellow)}
+.step-num{flex:none;width:72px;height:72px;display:grid;place-items:center;font-size:36px;font-weight:900;background:var(--yellow);border:3px solid var(--ink);border-radius:52% 48% 45% 55% / 50% 55% 45% 50%;box-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg)}
+.step-num.calc{background:var(--sage)}
+.phase{display:inline-block;font-size:13.5px;font-weight:800;padding:1px 12px;border:2px solid var(--ink);border-radius:var(--r2);background:var(--cream);margin-top:6px}
+.phase.calc{background:var(--sage-l)}
+h3{font-size:23px;font-weight:900;color:var(--green);margin:34px 0 12px;line-height:1.5}
+h3 .sub{display:inline-block;background:var(--green);color:var(--cream);font-size:15px;padding:0 10px;border-radius:var(--r2);margin-inline-end:8px;vertical-align:middle}
+h4{font-size:19px;font-weight:800;margin:22px 0 8px}
+.prose{max-width:820px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.grid2.wide-r{grid-template-columns:1.15fr .85fr}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+
+.card{position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:var(--shadow);padding:20px 22px}
+.card:nth-child(2n){border-radius:var(--r2)}
+.card h4{margin-top:0}
+.card .sym{margin:-6px 0 8px;font-weight:800;color:var(--green);font-size:15px}
+.card.tilt-l{transform:rotate(-1deg)} .card.tilt-r{transform:rotate(1deg)}
+figure{margin:24px 0}
+figure.viz{background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r2);box-shadow:var(--shadow);padding:16px 16px 8px;overflow:hidden}
+figure.viz svg{display:block;width:100%;height:auto}
+figcaption{font-size:15px;color:var(--ink-soft);margin-top:8px;line-height:1.8}
+.hint{font-size:14.5px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+.hint::before{content:"";width:18px;height:18px;flex:none;background:var(--yellow);border:2px solid var(--ink);border-radius:50%}
+
+/* example box */
+.example{position:relative;margin-top:38px;background:var(--cream);border:2.5px dashed var(--green);border-radius:var(--r2);padding:34px 26px 18px}
+.example > .ex-tag{position:absolute;top:-19px;inset-inline-start:22px;background:var(--green);color:var(--cream);font-weight:800;font-size:15.5px;padding:4px 16px 4px 18px;border:2.5px solid var(--ink);border-radius:var(--r1);display:flex;gap:8px;align-items:center;transform:rotate(-1.5deg)}
+.example > .ex-tag svg{width:20px;height:20px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:16px 0 20px;border:2.5px solid var(--ink);border-radius:var(--r2);box-shadow:4px 4px 0 var(--ink);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.75}
+th{background:var(--green);color:var(--cream);font-weight:800;padding:10px 12px;text-align:start;white-space:nowrap}
+td{padding:9px 12px;border-top:1.5px solid rgba(47,43,34,.18);vertical-align:top}
+tr:nth-child(even) td{background:rgba(220,230,203,.35)}
+td.num,th.num{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hot td{background:var(--yellow-l)!important}
+tr.total td{font-weight:800;border-top:2.5px solid var(--ink)}
+.mark{background:var(--yellow-l);padding:0 4px;border-radius:4px;font-weight:800}
+.warn{color:var(--red);font-weight:800}
+.pill{display:inline-block;font-size:13.5px;font-weight:800;padding:0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--cream);line-height:1.8;white-space:nowrap}
+.pill.dev{background:var(--sage-l)} .pill.spike{background:var(--yellow-l)} .pill.ext{background:var(--orange-l)}
+.id{font-weight:800;unicode-bidi:isolate;direction:ltr;display:inline-block;padding:0 6px;border-radius:6px;background:rgba(169,190,145,.45);line-height:1.55;font-size:.93em}
+
+/* formula */
+.formula{direction:ltr;unicode-bidi:isolate;background:#2F3B2B;color:#F6EDD2;border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:4px 4px 0 var(--yellow);padding:16px 22px;margin:18px 0;font-size:19px;font-weight:600;line-height:2.2;overflow-x:auto;position:relative}
+.formula.rtl{direction:rtl;unicode-bidi:isolate}
+.formula .row{display:block;margin:2px 0}
+.formula:not(.rtl):not(.calc-lines){text-align:center}
+.formula .k{margin:0 4px}
+.formula .k{color:var(--yellow);font-weight:800}
+.formula .c{color:#B9CFA4;font-size:15px;font-weight:400}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.5;margin:0 4px}
+.frac > span:first-child{border-bottom:2px solid currentColor;padding:0 6px}
+.chalk-dust{position:absolute;inset-inline-end:12px;top:8px;width:40px;opacity:.3}
+
+/* callout */
+.note{position:relative;background:var(--yellow-l);border:2.5px solid var(--ink);border-radius:var(--r2);padding:16px 20px 14px 20px;margin:20px 0;box-shadow:4px 4px 0 var(--ink)}
+.note.green{background:var(--sage-l)}
+.note.orange{background:var(--orange-l)}
+.note .pin{position:absolute;top:-12px;inset-inline-end:24px;width:22px;height:22px;border-radius:50%;background:var(--red);border:2px solid var(--ink);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+blockquote{margin:20px 0;padding:22px 26px;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:var(--shadow);position:relative;background-image:repeating-linear-gradient(transparent 0 34px,rgba(95,131,80,.2) 34px 35px);line-height:35px}
+blockquote p{margin:0 0 .6em}
+
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 18px}
+ol.steps > li{counter-increment:s;position:relative;padding-inline-start:52px;margin-bottom:14px}
+ol.steps > li::before{content:counter(s,persian);position:absolute;inset-inline-start:0;top:0;width:36px;height:36px;display:grid;place-items:center;font-weight:900;background:var(--sage);border:2px solid var(--ink);border-radius:48% 52% 50% 50%}
+ul.dots{padding-inline-start:22px;margin:8px 0 16px}
+ul.dots li{margin-bottom:6px}
+ul.dots li::marker{color:var(--green-2);font-size:1.2em}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* roadmap */
+#roadmapSvg .node{cursor:pointer}
+#roadmapSvg .node:hover circle{fill:var(--yellow)}
+#roadmapSvg text{font-family:Vazirmatn}
+.road-legend{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px;margin-top:6px}
+.road-legend span{display:flex;align-items:center;gap:8px}
+.road-legend i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+.road-list{display:none}
+@media (max-width:760px){.road-svg-wrap{display:none}.road-list{display:block}}
+
+/* sticky notes */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin-top:14px}
+.sticky{perspective:900px;cursor:pointer;min-height:300px}
+.sticky .inner{position:relative;width:100%;height:100%;min-height:300px;transition:transform .6s;transform-style:preserve-3d}
+.sticky.flip .inner{transform:rotateY(180deg)}
+.sticky .face{position:absolute;inset:0;backface-visibility:hidden;padding:18px 18px 14px;border:2px solid var(--ink);box-shadow:4px 5px 0 rgba(47,43,34,.75);font-size:15px;line-height:1.8;overflow:auto}
+.sticky .front{background:var(--yellow-l)}
+.sticky .back{background:var(--sage-l);transform:rotateY(180deg)}
+.sticky:nth-child(3n+1){transform:rotate(-1.6deg)} .sticky:nth-child(3n+2){transform:rotate(1.2deg)} .sticky:nth-child(3n){transform:rotate(-.6deg)}
+.sticky .tag{font-weight:900;font-size:15px;display:inline-block;background:var(--cream);border:2px solid var(--ink);border-radius:8px;padding:0 8px;margin-bottom:8px;direction:ltr}
+.sticky .kind{font-size:12.5px;font-weight:800;color:var(--ink-soft);margin-inline-start:6px}
+.sticky .turn{position:absolute;bottom:8px;inset-inline-start:12px;font-size:12.5px;color:var(--ink-faint)}
+
+/* item type cards */
+.type-card{text-align:start}
+.type-card .ico{width:70px;height:70px;margin-bottom:6px}
+.type-card .how{margin-top:10px;padding-top:10px;border-top:2px dashed rgba(47,43,34,.35);font-size:15.5px}
+
+/* checklist runner */
+.runner{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
+.ck-row{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:10px 12px;border:2px solid transparent;border-radius:var(--r2);transition:.35s;margin-bottom:6px;background:rgba(255,251,240,.6)}
+.ck-row .box{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:6px 9px 5px 8px;background:var(--card);display:grid;place-items:center;font-weight:900}
+.ck-row .box svg{width:24px;height:24px;opacity:0;transform:scale(.3);transition:.35s}
+.ck-row.done .box svg{opacity:1;transform:none}
+.ck-row.active{border-color:var(--ink);background:var(--yellow-l)}
+.ck-row .res{font-size:15px;color:var(--ink-soft);max-height:0;overflow:hidden;transition:max-height .5s}
+.ck-row.done .res{max-height:300px}
+.ck-row .ttl{font-weight:800}
+.ck-row.found .ttl::after{content:"کار جاافتاده پیدا شد";font-size:12px;font-weight:800;background:var(--orange);color:#fff;border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:middle}
+.board{position:sticky;top:90px;background:#3a4a33;border:3px solid var(--ink);border-radius:var(--r1);padding:16px;box-shadow:6px 6px 0 var(--ink);color:var(--cream)}
+.board h4{margin:0 0 10px;color:var(--yellow)}
+.board .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{direction:ltr;font-weight:800;font-size:15px;padding:3px 12px;border:2px solid var(--ink);border-radius:9px 12px 8px 11px;background:var(--cream);color:var(--ink);transition:.4s}
+.chip.dev{background:var(--sage-l)} .chip.spike{background:var(--yellow-l)} .chip.ext{background:var(--orange-l)}
+.chip.new{animation:pop .6s ease}
+.chip.new::after{content:"★";color:var(--orange);margin-left:4px}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.25)}100%{transform:none}}
+.counter{font-size:40px;font-weight:900;color:var(--yellow);line-height:1.2}
+.counter small{font-size:15px;color:var(--cream);font-weight:500}
+
+/* widgets */
+.widget{background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:6px 6px 0 var(--green-2);padding:20px 22px;margin:24px 0}
+.widget .w-title{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:var(--green);margin-bottom:6px}
+.widget .w-title svg{width:30px;height:30px}
+.ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0}
+.ctrl label{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.ctrl label output{background:var(--yellow-l);border:2px solid var(--ink);border-radius:8px;padding:0 10px;min-width:56px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:8px;background:var(--sage-l);border:2px solid var(--ink);margin:10px 0;direction:ltr}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50% 45% 55% 50%;background:var(--yellow);border:2.5px solid var(--ink);cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--yellow);border:2.5px solid var(--ink);cursor:grab}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.presets button{font-family:inherit;direction:ltr;font-weight:800;font-size:14px;padding:2px 12px;border:2px solid var(--ink);border-radius:9px;background:var(--cream);cursor:pointer}
+.presets button.on{background:var(--yellow)}
+.presets button.t-ext{background:var(--orange-l)} .presets button.t-spike{background:var(--yellow-l)}
+.presets button.on{outline:3px solid var(--green);outline-offset:1px}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:10px}
+.out{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r2);padding:8px 12px;text-align:center}
+.out .lab{font-size:13.5px;color:var(--ink-soft);font-weight:700}
+.out .val{font-size:24px;font-weight:900;color:var(--green)}
+.badge{display:inline-block;font-size:14.5px;font-weight:800;padding:3px 14px;border:2px solid var(--ink);border-radius:16px;line-height:1.8}
+.badge.ok{background:var(--sage-l)} .badge.bad{background:var(--orange);color:#fff} .badge.na{background:var(--paper-2)}
+.rules{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font-family:inherit;font-weight:800;font-size:14px;padding:4px 12px;border:0;background:var(--cream);cursor:pointer;border-inline-start:2px solid var(--ink)}
+.seg button:first-child{border-inline-start:0}
+.seg button.on{background:var(--green-2);color:#fff}
+
+/* focus bar */
+.daybar{display:flex;height:58px;border:2.5px solid var(--ink);border-radius:12px 8px 14px 9px;overflow:hidden;margin:14px 0 6px;background:var(--cream)}
+.daybar > div{display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;text-align:center;line-height:1.3;transition:flex-basis 1s ease;overflow:hidden;white-space:nowrap;border-inline-start:2px solid var(--ink)}
+.daybar > div:first-child{border-inline-start:0}
+.daybar .proj{background:var(--sage)}
+.daybar .meet{background:var(--yellow-l)} .daybar .rev{background:var(--orange-l)} .daybar .sup{background:#E8D6B4} .daybar .onc{background:#D9C9A6}
+
+/* calc stepper */
+.calc-lines{direction:ltr;font-family:"Vazirmatn";font-size:18px;font-weight:600}
+.calc-lines .ln{opacity:.12;transition:opacity .5s, transform .5s;transform:translateX(-14px);white-space:nowrap}
+.calc-lines .ln.show{opacity:1;transform:none}
+.calc-lines .ln .r{color:var(--yellow);font-weight:900}
+.calc-lines .ln .lbl{color:#B9CFA4;font-weight:800;display:inline-block;min-width:44px}
+
+/* glossary */
+.gloss-search{width:100%;font-family:inherit;font-size:17px;padding:12px 18px;border:2.5px solid var(--ink);border-radius:var(--r1);background:var(--card);box-shadow:4px 4px 0 var(--ink);margin-bottom:22px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.gloss .g{background:var(--card);border:2px solid var(--ink);border-radius:var(--r2);padding:12px 16px;box-shadow:3px 3px 0 var(--ink)}
+.gloss .g:nth-child(odd){border-radius:var(--r1)}
+.gloss .g b{color:var(--green);display:block;font-size:17px}
+.gloss .g p{margin:4px 0 0;font-size:15.5px;line-height:1.85}
+.gloss .g.hide{display:none}
+.gloss .lt,.tbl-wrap td .lt{white-space:normal}
+
+/* limits */
+.limit{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+.limit .n{width:56px;height:56px;display:grid;place-items:center;font-size:26px;font-weight:900;background:var(--orange-l);border:2.5px solid var(--ink);border-radius:50% 45% 52% 48%}
+
+/* summary sheet */
+.cheat{background:#2F3B2B;color:#F6EDD2;border:3px solid var(--ink);border-radius:var(--r1);box-shadow:8px 8px 0 var(--yellow);padding:26px 30px;position:relative;overflow:hidden}
+.cheat h4{color:var(--yellow);margin:0 0 10px;font-size:20px}
+.cheat .f{direction:ltr;unicode-bidi:isolate;font-size:18px;line-height:2.1;font-weight:600;text-align:right}
+.cheat .fr{direction:rtl;font-size:17px;line-height:2.1}
+.cheat .fr .k{color:var(--yellow);font-weight:800}
+.cheat .grid2{gap:36px}
+
+footer{padding:50px 0 70px;text-align:center;color:var(--ink-soft);font-size:15px}
+footer .end{font-size:22px;font-weight:900;color:var(--green)}
+
+/* misc svg text */
+svg{direction:ltr}
+svg text{font-family:"Vazirmatn",Tahoma,sans-serif}
+.svg-btns{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:14px;border:2px solid var(--ink);border-radius:4px;display:inline-block}
+
+.toTop{position:fixed;bottom:22px;inset-inline-end:22px;z-index:60;width:52px;height:52px;border-radius:50% 46% 52% 48%;background:var(--yellow);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s;cursor:pointer}
+.toTop.show{opacity:1;pointer-events:auto}
+.toTop svg{width:26px;height:26px}
+
+@media (max-width:900px){
+  .hero .wrap,.grid2,.grid2.wide-r,.runner{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .ctrls{grid-template-columns:1fr}
+  .board{position:static}
+  .hero-card{transform:none}
+  .nav{display:none}
+}
+@media (max-width:700px){figure.viz{overflow-x:auto}figure.viz svg.wide{min-width:680px}}
+@media (max-width:560px){
+  .formula{font-size:16px;padding:14px 14px}
+  body{font-size:16.5px}
+  .wrap{padding:0 16px}
+  .example{padding:30px 14px 12px}
+  .step-num{width:56px;height:56px;font-size:28px}
+}
+@media print{.topbar,.stepdots,.toTop,.btns,.svg-btns{display:none}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBF6E8"/><line x1="0" y1="0" x2="0" y2="8" stroke="#8C8370" stroke-width="2.2"/></pattern>
+    <pattern id="hatchO" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="9" height="9" fill="#F4C9A6"/><line x1="0" y1="0" x2="0" y2="9" stroke="#D7773A" stroke-width="2.4"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F2B22"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3C5A35"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D7773A"/></marker>
+    <marker id="arrY" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#EFC03E"/></marker>
+    <symbol id="i-star" viewBox="0 0 40 40"><path d="M20 3 L24 15 L37 15 L26.5 23 L30.5 36 L20 28 L9.5 36 L13.5 23 L3 15 L16 15 Z" fill="currentColor" stroke="#2F2B22" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 40 40"><path d="M20 2 C21 14 26 19 38 20 C26 21 21 26 20 38 C19 26 14 21 2 20 C14 19 19 14 20 2Z" fill="currentColor" stroke="#2F2B22" stroke-width="1.8"/></symbol>
+    <symbol id="i-squig" viewBox="0 0 180 14"><path d="M2 8 C 14 0, 22 14, 34 7 S 56 0, 68 7 S 90 14, 102 7 S 124 0, 136 7 S 158 14, 178 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-swirl" viewBox="0 0 60 60"><path d="M30 30 m0 -4 a4 4 0 1 1 -4 4 a9 9 0 1 1 9 9 a15 15 0 1 1 -15 -15 a21 21 0 1 1 21 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 13 L9 19 L21 4" fill="none" stroke="#3C5A35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M3 21 L4.5 15.5 L16 4 L20 8 L8.5 19.5 Z M14 6 L18 10" fill="#F8E4A4" stroke="#2F2B22" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 40 40"><rect x="7" y="4" width="26" height="32" rx="4" fill="#DCE6CB" stroke="#2F2B22" stroke-width="2.2"/><rect x="11" y="8" width="18" height="7" rx="1.5" fill="#FBF6E8" stroke="#2F2B22" stroke-width="1.8"/><g fill="#2F2B22"><circle cx="13" cy="21" r="1.8"/><circle cx="20" cy="21" r="1.8"/><circle cx="27" cy="21" r="1.8"/><circle cx="13" cy="27" r="1.8"/><circle cx="20" cy="27" r="1.8"/><circle cx="27" cy="27" r="1.8"/><circle cx="13" cy="32" r="1.8"/><circle cx="20" cy="32" r="1.8"/><circle cx="27" cy="32" r="1.8"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 40 40"><path d="M20 4 a11 11 0 0 1 7 19.5 c-1.5 1.3 -2 3 -2 5 h-10 c0 -2 -.5 -3.7 -2 -5 A11 11 0 0 1 20 4z" fill="#EFC03E" stroke="#2F2B22" stroke-width="2.2"/><path d="M15 31 h10 M16 35 h8" stroke="#2F2B22" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 70 70"><circle cx="35" cy="35" r="32" fill="#DCE6CB" stroke="#2F2B22" stroke-width="2.5"/><path d="M45 15 a10 10 0 0 0 -10 13 L17 46 a4 4 0 0 0 6 6 L41 34 a10 10 0 0 0 13 -10 l-6 4 l-5 -2 l-1 -5 z" fill="#FBF6E8" stroke="#2F2B22" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 70 70"><circle cx="35" cy="35" r="32" fill="#F8E4A4" stroke="#2F2B22" stroke-width="2.5"/><path d="M29 14 h12 M31 14 v14 L19 50 a4 4 0 0 0 4 6 h24 a4 4 0 0 0 4 -6 L39 28 V14" fill="#FBF6E8" stroke="#2F2B22" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 45 h22 l3 6 a2 2 0 0 1 -2 3 H23 a2 2 0 0 1 -2 -3z" fill="#5F8350"/><circle cx="33" cy="38" r="2" fill="#5F8350"/><circle cx="38" cy="33" r="1.5" fill="#5F8350"/></symbol>
+    <symbol id="i-link" viewBox="0 0 70 70"><circle cx="35" cy="35" r="32" fill="#F4C9A6" stroke="#2F2B22" stroke-width="2.5"/><g fill="none" stroke="#2F2B22" stroke-width="3.2" stroke-linecap="round"><rect x="13" y="28" width="24" height="14" rx="7" transform="rotate(-30 25 35)"/><rect x="33" y="28" width="24" height="14" rx="7" transform="rotate(-30 45 35)"/></g></symbol>
+    <symbol id="i-target" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="#FBF6E8" stroke="#2F2B22" stroke-width="2.5"/><circle cx="35" cy="35" r="20" fill="#EFC03E" stroke="#2F2B22" stroke-width="2.5"/><circle cx="35" cy="35" r="9" fill="#B9523A" stroke="#2F2B22" stroke-width="2.5"/><path d="M35 35 L62 8 M56 6 l6 2 l2 6" fill="none" stroke="#2F2B22" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 30 40"><path d="M5 38 V3" stroke="#2F2B22" stroke-width="2.5" stroke-linecap="round"/><path d="M5 4 C12 0 18 8 26 4 V18 C18 22 12 14 5 18Z" fill="currentColor" stroke="#2F2B22" stroke-width="2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20 V5 M5 11 L12 4 L19 11" fill="none" stroke="#2F2B22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5 C7 3 10 4 12 6 C14 4 17 3 21 5 V19 C17 17 14 18 12 20 C10 18 7 17 3 19 Z M12 6 V20" fill="#FBF6E8" stroke="#2F2B22" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 40 40"><path d="M3 34 C 10 34, 13 8, 20 8 S 30 34, 37 34" fill="#DCE6CB" stroke="#2F2B22" stroke-width="2.5"/><path d="M20 8 V34" stroke="#3C5A35" stroke-width="2" stroke-dasharray="3 3"/><path d="M27 20 V34" stroke="#D7773A" stroke-width="2.5"/></svg>
+      تخمین در شرایط ابهام
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#intro">مقدمه</a>
+      <a href="#roadmap">نقشه‌ی راه</a>
+      <a href="#example">مثال</a>
+      <a href="#step-1">مرحله‌ها</a>
+      <a href="#summary">خلاصه‌ی فرمول‌ها</a>
+      <a href="#limits">محدودیت‌ها</a>
+      <a href="#glossary">واژه‌نامه</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<nav class="stepdots" id="stepdots" aria-label="مرحله‌ها"></nav>
+
+<!-- ================= HERO ================= -->
+<div class="hero" id="top">
+  <svg class="doodle y float" style="top:40px;inset-inline-end:46%;width:46px;height:46px"><use href="#i-star"/></svg>
+  <svg class="doodle spin" style="bottom:40px;inset-inline-start:4%;width:70px;height:70px"><use href="#i-swirl"/></svg>
+  <svg class="doodle o float" style="top:120px;inset-inline-start:3%;width:34px;height:34px;animation-delay:-2s"><use href="#i-spark"/></svg>
+  <svg class="doodle y float" style="bottom:70px;inset-inline-end:3%;width:30px;height:30px;animation-delay:-4s"><use href="#i-spark"/></svg>
+  <div class="wrap">
+    <div>
+      <span class="kicker">آموزش گام‌به‌گام با مثال</span>
+      <h1>تخمین زمان پروژه <span class="hl">در شرایط ابهام</span></h1>
+      <p class="lead">در این آموزش با روشی ده‌مرحله‌ای آشنا می‌شویم که به جای یک عدد قطعی، روزهای پایان پروژه را همراه با احتمال رسیدن به هر روز به دست می‌دهد. هر مرحله ابتدا به‌صورت کلی شرح داده می‌شود و سپس روی یک مثال کامل اجرا می‌شود.</p>
+      <div class="btns">
+        <a class="btn" href="#intro">شروع آموزش</a>
+        <a class="btn ghost" href="#roadmap">نقشه‌ی راه ده مرحله</a>
+      </div>
+    </div>
+    <figure class="hero-card">
+      <span class="tape"></span>
+      <svg id="heroSvg" viewBox="0 0 520 300" aria-label="منحنی زنگوله‌ای زمان پایان پروژه"></svg>
+      <figcaption>خروجی این روش یک عدد تکی نیست. منحنی بالا نشان می‌دهد که پروژه‌ی مثال با احتمال ۵۰٪ در حدود ۲۹ روز کاری و با احتمال ۸۵٪ در حدود ۳۲ روز کاری تمام می‌شود.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- ================= INTRO ================= -->
+<section class="band" id="intro">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2><span class="hl">تخمین چیست</span> و چرا یک عدد کافی نیست؟</h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <div class="grid2 wide-r">
+      <div class="prose rv">
+        <p>به پیش‌بینی آگاهانه و منطقی زمان و منابع لازم برای انجام کارهای یک پروژه، بر پایه‌ی اطلاعات موجود و تجربه‌های گذشته، <b>تخمین</b> گفته می‌شود. باید توجه داشته باشیم که تخمین همیشه با عدم قطعیت همراه است، زیرا در لحظه‌ی برآورد، اطلاعات ما کامل نیست و بسیاری از رویدادهای آینده را هم نمی‌توان پیش‌بینی کرد. به همین دلیل هیچ‌گاه نمی‌توان با اطمینان گفت که زمان لازم برای به پایان رساندن پروژه دقیقاً با عدد تخمین برابر خواهد بود.</p>
+        <p>برای بیان درست یک تخمین، استفاده از جمله‌هایی از این دست توصیه می‌شود:</p>
+        <blockquote><p>«این کار را با احتمال ۵۰٪ می‌توان در ۲۹ روز کاری و با احتمال ۸۵٪ در ۳۲ روز کاری انجام داد. ابهام‌های بخش الف بیشترین نقش را در عدم قطعیت این تخمین دارند و وابستگی به تیم ب در جایگاه بعدی قرار دارد.»</p></blockquote>
+        <p>در این صفحه هر مرحله‌ی روش ابتدا به‌صورت کلی شرح داده می‌شود و سپس همان مرحله روی یک مثال کامل اجرا می‌شود. همه‌ی محاسبات مثال مرحله به مرحله نمایش داده می‌شود تا خواننده بتواند هر عدد را خودش دوباره به دست آورد. در بیشتر بخش‌ها شکل یا ابزاری تعاملی هم قرار دارد که با تغییر عددهای آن می‌توان رفتار روش را دید. در پایان صفحه نیز خلاصه‌ی فرمول‌ها، محدودیت‌های روش و واژه‌نامه‌ای از اصطلاحات تخصصی آمده است. هر جا در متن به اصطلاحی ناآشنا برخوردید، می‌توانید به واژه‌نامه مراجعه کنید.</p>
+      </div>
+      <div class="rv">
+        <div class="card tilt-l" style="margin-bottom:26px">
+          <h4>تخمین تک‌عددی</h4>
+          <svg id="singleSvg" viewBox="0 0 400 120"></svg>
+          <p style="font-size:15.5px;margin:6px 0 0">عدد تکی مانند «۲۵ روز» به‌اشتباه به شکل تعهد شنیده می‌شود و هیچ اطلاعی درباره‌ی اندازه‌ی عدم قطعیت به شنونده نمی‌دهد.</p>
+        </div>
+        <div class="card tilt-r">
+          <h4>تخمین احتمالی</h4>
+          <svg id="rangeSvg" viewBox="0 0 400 140"></svg>
+          <p style="font-size:15.5px;margin:6px 0 0">دو عدد P50 و P85 نشان می‌دهند که پروژه با چه احتمالی تا هر روز تمام می‌شود. پهنای منحنی هم اندازه‌ی عدم قطعیت را نشان می‌دهد.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2>نقشه‌ی راه: <span class="hl">ده مرحله در دو گروه</span></h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>مراحل این روش را می‌توان در دو گروه قرار داد. مرحله‌های اول تا ششم به فکر کردن و تحلیل مسئله اختصاص دارند و مرحله‌های هفتم تا دهم به محاسبه و پیگیری. تجربه نشان می‌دهد که بیشتر خطای تخمین‌ها از گروه اول سرچشمه می‌گیرد، یعنی از کاری که اصلاً دیده نشده یا ابهامی که به آن توجه نشده است. خطای محاسباتی سهم بسیار کمتری دارد. به همین دلیل بهتر است بیشتر وقت جلسه‌ی تخمین صرف شش مرحله‌ی اول شود.</p>
+    </div>
+    <figure class="viz rv road-svg-wrap">
+      <svg id="roadmapSvg" viewBox="0 0 1000 400"></svg>
+      <div class="road-legend">
+        <span><i style="background:var(--yellow-l)"></i>گروه اول: فکر کردن و تحلیل مسئله</span>
+        <span><i style="background:var(--sage)"></i>گروه دوم: محاسبه و پیگیری</span>
+      </div>
+      <figcaption>مسیر از سمت راست آغاز می‌شود. با کلیک روی هر ایستگاه می‌توان مستقیم به همان مرحله رفت.</figcaption>
+    </figure>
+    <div class="road-list rv" id="roadList"></div>
+  </div>
+</section>
+
+<!-- ================= EXAMPLE INTRO ================= -->
+<section class="band-green" id="example">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2>آشنایی با مثال: <span class="hl">پیک چند اردر با یک ترولی</span></h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>در ادامه‌ی آموزش، هر مرحله روی یک مثال کامل اجرا می‌شود. مثال و همه‌ی عددهای آن فرضی‌اند و فقط برای آموزش طراحی شده‌اند. عددها در جدول‌ها تا دو رقم اعشار گرد شده‌اند، اما محاسبات با دقت کامل انجام شده است. به همین دلیل ممکن است جمع چند عدد گردشده گاهی ۰٫۰۱ با نتیجه‌ی نوشته‌شده تفاوت داشته باشد.</p>
+        <p>یک فروشگاه اینترنتی به چند انبار متصل است و در هر انبار چند <b>پیکر</b> (Picker) کار می‌کنند. پیکر کسی است که کالاهای یک سفارش (اردر) را از قفسه‌های انبار برمی‌دارد. در وضعیت فعلی، هر اردری که به انبار می‌رسد به یکی از پیکرها اساین می‌شود و پیکر آن را روی دستگاه دستی خود (hand-held) می‌بیند. پیکر آیتم‌های اردر را به ترتیبی که خودش مناسب می‌داند برمی‌دارد و روی یک ترولی می‌گذارد. پس از آنکه همه‌ی آیتم‌ها را برداشت، ترولی را به ایستگاه بسته‌بندی می‌برد و پس از آن اردر بعدی به او اساین می‌شود.</p>
+        <p>اردرهای منتظر در یک صف در پایگاه داده‌ی درون‌حافظه‌ای نگه داشته می‌شوند. این صف بر اساس زمان تحویل اردرها (pickup time) مرتب شده است و کلاسی در سامانه‌ی فعلی، اردر بعدی را از آن برمی‌دارد.</p>
+      </div>
+      <figure class="viz rv">
+        <div class="svg-btns">
+          <div class="seg" id="whMode"><button data-m="old" class="on">روش فعلی: یک اردر در هر دور</button><button data-m="new">روش جدید: چهار اردر در یک دور</button></div>
+          <button class="btn small" id="whPlay">پخش حرکت پیکر</button>
+        </div>
+        <svg id="whSvg" viewBox="0 0 640 400"></svg>
+        <div class="legend" id="whLegend"></div>
+        <figcaption>این شکل فقط ایده‌ی کار را نشان می‌دهد و عددهای آن به محاسبات تخمین مربوط نیست. در روش فعلی پیکر برای هر اردر یک بار به انبار می‌رود و برمی‌گردد، اما با ترولی چهارخانه می‌تواند آیتم‌های چهار اردر نزدیک به هم را در یک دور بردارد.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 1 ================= -->
+<section id="step-1" class="step">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۱</span>
+      <div>
+        <h2>شناخت مسئله و <span class="hl">تعیین معیار موفقیت</span></h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="grid2 wide-r">
+      <div class="prose rv">
+        <p>در نخستین مرحله، در یکی دو جمله می‌نویسیم که چه چیزی از ما خواسته شده است، این خواسته برای رسیدن به کدام هدف کسب‌وکار مطرح شده است و از روی کدام عدد قابل اندازه‌گیری می‌توان فهمید که پروژه به هدفش رسیده است. به این عدد <b>معیار موفقیت</b> گفته می‌شود.</p>
+        <p>نوشتن معیار موفقیت اثر مستقیمی بر دقت تخمین دارد. اگر این معیار نوشته نشود، معمولاً کارهای مربوط به اندازه‌گیری نتیجه هم از تخمین جا می‌افتند و در پایان پروژه کسی نمی‌تواند نشان دهد که تغییر انجام‌شده واقعاً اثری داشته است.</p>
+      </div>
+      <figure class="viz rv">
+        <svg id="s1Svg" viewBox="0 0 420 300"></svg>
+        <figcaption>سه پرسش نخستین مرحله به یک عدد قابل اندازه‌گیری می‌رسند که همان معیار موفقیت است.</figcaption>
+      </figure>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۱ در مثال</span>
+      <div class="grid2 wide-r">
+        <div class="prose">
+          <p>درخواستی که به تیم رسیده چنین است: ترولی‌های جدیدی در اختیار پیکرها قرار گرفته که جای جداگانه برای چهار اردر دارند. می‌خواهیم هر پیکر بتواند هم‌زمان چند اردر را به‌طور کامل پیک کند و در عین حال <b>زمان پیاده‌روی</b> (Walking Time) پیکرها، یعنی زمانی که صرف راه رفتن میان لوکیشن‌های انبار می‌کنند، کمینه شود.</p>
+          <p>هدف سازمان از این درخواست، کاهش هزینه‌ها و افزایش بهره‌وری عملیاتی است. بر این اساس معیار موفقیت را چنین تعیین می‌کنیم: کاهش میانگین زمان پیاده‌روی به ازای هر اردر و افزایش تعداد اردرهایی که هر پیکر در یک ساعت پیک می‌کند، در مقایسه با وضعیت پیش از تغییر.</p>
+        </div>
+        <div>
+          <div class="card" style="background:var(--card)">
+            <h4 style="display:flex;gap:10px;align-items:center"><svg style="width:42px;height:42px"><use href="#i-target"/></svg>معیار موفقیت مثال</h4>
+            <svg id="metricSvg" viewBox="0 0 360 170"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section id="step-2" class="step band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۲</span>
+      <div>
+        <h2>ثبت <span class="hl">پرسش‌های باز و مفروضات</span></h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="grid2 wide-r">
+      <div class="prose rv">
+        <p><b>فرض</b> گزاره‌ای است که درستی آن هنوز تأیید نشده، اما برای ادامه دادن کار آن را درست در نظر می‌گیریم. در این مرحله هر پرسشی را که هنوز پاسخی برایش نداریم یادداشت می‌کنیم. در مواجهه با پرسش‌ها، یا پاسخ آن را از مدیر محصول، تیم دیگر یا داده‌های موجود پیدا می‌کنیم، یا اگر در حال حاضر پیدا کردن پاسخ ممکن نیست، یک فرض می‌نویسیم و کار را ادامه می‌دهیم.</p>
+        <p>به هر فرض یک شماره (مانند A1 و A2) می‌دهیم. فایده‌ی این شماره‌گذاری آن است که اگر بعدها نادرست بودن یکی از فرض‌ها معلوم شد، به‌سرعت می‌توان فهمید کدام بخش‌های تخمین باید دوباره محاسبه شوند.</p>
+      </div>
+      <figure class="viz rv">
+        <svg id="s2Svg" viewBox="0 0 420 290"></svg>
+        <figcaption>هر پرسش باز یا به پاسخ می‌رسد یا به فرضی شماره‌دار تبدیل می‌شود تا کار متوقف نشود.</figcaption>
+      </figure>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۲ در مثال</span>
+      <p>تیم در بررسی مسئله به چند پرسش رسید. برای برخی از آن‌ها تصمیم گرفته شد و برای بقیه فرضی نوشته شد. یادداشت‌های زیر همه‌ی آن‌ها را نشان می‌دهند. روی هر یادداشت پرسش باز نوشته شده و پشت آن فرض یا تصمیم تیم آمده است.</p>
+      <div class="hint">برای دیدن فرض یا تصمیم تیم، روی هر یادداشت کلیک کنید.</div>
+      <div class="notes-grid" id="notesGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section id="step-3" class="step">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۳</span>
+      <div>
+        <h2>طراحی راه‌حل و <span class="hl">تقسیم آن به آیتم‌های کاری</span></h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>برای کاری که هنوز نمی‌دانیم چگونه ساخته می‌شود، نمی‌توان تخمین معناداری ارائه کرد. بنابراین پیش از تخمین، راه‌حل را تا جایی طراحی می‌کنیم که اجزای اصلی آن روشن شوند و سپس آن را به قطعه‌های کوچک‌تری می‌شکنیم. به هر یک از این قطعه‌ها یک <b>آیتم کاری</b> گفته می‌شود. هر آیتم کاری در یکی از سه دسته‌ی زیر قرار می‌گیرد و با هر دسته رفتار متفاوتی می‌شود.</p>
+    </div>
+    <div class="grid3" style="margin-top:20px">
+      <div class="card type-card rv">
+        <svg class="ico"><use href="#i-wrench"/></svg>
+        <h4>آیتم توسعه</h4>
+        <p style="margin:0">کاری که تیم خودمان انجام می‌دهد و روش انجام آن را می‌داند.</p>
+        <div class="how">برای آن تخمین سه‌نقطه‌ای می‌زنیم (مرحله‌ی ۵).</div>
+      </div>
+      <div class="card type-card rv">
+        <svg class="ico"><use href="#i-flask"/></svg>
+        <h4>آیتم Spike</h4>
+        <p style="margin:0">کاری پژوهشی یا آزمایشی و کوتاه که هدف آن کم کردن یک ابهام است. در چنین حالتی هنوز نمی‌دانیم کار اصلی را دقیقاً چگونه باید انجام داد.</p>
+        <div class="how">برای آن یک <b>سقف زمانی</b> (Timebox) تعیین می‌کنیم و هر سه عدد تخمین را برابر همین سقف قرار می‌دهیم. پس از پایان Spike، آیتم‌هایی را که به آن وابسته‌اند دوباره تخمین می‌زنیم.</div>
+      </div>
+      <div class="card type-card rv">
+        <svg class="ico"><use href="#i-link"/></svg>
+        <h4>وابستگی بیرونی</h4>
+        <p style="margin:0">کاری که تیم دیگری انجام می‌دهد و ما برای پیشبرد پروژه به نتیجه‌ی آن نیاز داریم.</p>
+        <div class="how">تاریخ تعهد را از همان تیم می‌گیریم. اگر تیم مقابل تاریخی ندهد، سه عدد تخمین را خودمان حدس می‌زنیم. در کنار آن یک <b>تاریخ پیگیری جدی</b> (Escalation) و یک <b>راه جایگزین</b> (Plan B) هم مشخص می‌کنیم.</div>
+      </div>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۳ در مثال</span>
+      <h3><span class="sub">الف</span>انتخاب شیوه‌ی بهینه‌سازی</h3>
+      <p>برای تصمیم A2 سه گزینه بررسی شد. شکل زیر این سه گزینه را کنار هم نشان می‌دهد و پس از آن دلیل کنار گذاشتن یا انتخاب هر کدام آمده است.</p>
+      <figure class="viz">
+        <svg id="optSvg" viewBox="0 0 960 350"></svg>
+        <figcaption>دایره‌ی پررنگ اردر دارای اولویت (زودترین زمان تحویل) است و دایره‌های دیگر اردرهای منتظر در صف‌اند. در گزینه‌ی اول رنگ هر دایره دسته‌ی آن را نشان می‌دهد و در دو گزینه‌ی دیگر کادر نقطه‌چین دسته‌ی چهارتایی اردر اولویت‌دار را مشخص می‌کند.</figcaption>
+      </figure>
+      <p>گزینه‌ی اول بهینه‌سازی پیش از اساین بود. این گزینه ترتیب فعلی صف را که بر اساس زمان تحویل اردرهاست به هم می‌ریزد. افزون بر این، ممکن است دسته‌های اول بسیار سریع و دسته‌های بعدی بسیار کند پیک شوند و در مجموع زمان پیک همه‌ی اردرها بهتر نشود. به همین دلایل این گزینه کنار گذاشته شد.</p>
+      <p>گزینه‌ی دوم اساین کردن دسته‌های چهارتایی به ترتیب صف و سپس بهینه کردن مسیر پیک بود. اشکال این گزینه آن است که ممکن است آیتم‌های چهار اردرِ یک دسته از هم دور باشند و زمان پیک اردرِ دارای اولویت به خاطر آن‌ها زیاد شود. این گزینه هم کنار گذاشته شد.</p>
+      <p>گزینه‌ی سوم آن بود که ابتدا اردرِ دارای بیشترین اولویت به پیکر اساین شود و سپس سه اردری که آیتم‌هایشان کمترین فاصله را با آیتم‌های آن دارند به آن اضافه شوند. در این گزینه ترتیب زمان تحویل حفظ می‌شود و زمانی که به دلیل بهینه‌سازی به زمان پیک اردرِ دارای اولویت اضافه می‌شود، کمینه است. تیم این گزینه را انتخاب کرد.</p>
+
+      <h3><span class="sub">ب</span>طرح فنی راه‌حل</h3>
+      <div class="grid2 wide-r">
+        <div class="prose">
+          <p>در کنار صف فعلی یک ساختار داده‌ی <b>hash map</b> ساخته می‌شود. کلید هر عضو این ساختار، شناسه‌ی یک اردر است و مقدار آن یک <b>sorted set</b> (مجموعه‌ی مرتب) از اردرهای دیگر است. امتیاز (score) هر اردر در این مجموعه، فاصله‌ی آن از اردرِ کلید است.</p>
+          <p>با رسیدن هر اردر جدید، یک <b>اسکریپت اتمی</b> این ساختار را به‌روز می‌کند. اسکریپت اتمی برنامه‌ی کوتاهی است که درون پایگاه داده اجرا می‌شود و تا پایان اجرای آن هیچ دستور دیگری اجرا نمی‌شود. به این ترتیب مشکل هم‌زمانی میان اساین اردرها به پیکرهای مختلف و اضافه شدن اردرهای جدید حل می‌شود.</p>
+          <p>هنگام اساین، یک اسکریپت اتمی دیگر اردرِ دارای اولویت و سه اردر نزدیک به آن را برمی‌دارد و اثر حذف آن‌ها را روی ساختار داده اعمال می‌کند. برای محاسبه‌ی زمان پیاده‌روی مجموعه‌ای از اردرها هم به الگوریتمی از خانواده‌ی <b>مسئله‌ی فروشنده‌ی دوره‌گرد</b> (TSP) نیاز است که ماتریس فاصله‌ها را از پایگاه داده می‌خواند. منطق تازه با گسترش کلاس فعلی برداشتن اردر از صف پیاده‌سازی می‌شود.</p>
+        </div>
+        <figure class="viz" style="margin-top:0">
+          <svg id="designSvg" viewBox="0 0 440 400"></svg>
+          <figcaption>طرح فنی راه‌حل: هر اردر جدید ساختار فاصله‌ها را به‌روز می‌کند و هنگام اساین، اردر دارای اولویت همراه با سه اردر نزدیکش برداشته می‌شود.</figcaption>
+        </figure>
+      </div>
+
+      <h3><span class="sub">ج</span>فهرست اولیه‌ی آیتم‌ها</h3>
+      <p>بر اساس این طرح، فهرست اولیه‌ی آیتم‌های کاری به شکل زیر است:</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>نوع</th><th>شرح</th></tr></thead>
+        <tbody>
+          <tr><td><span class="id">T1</span></td><td><span class="pill dev">توسعه</span></td><td>ساختار ذخیره‌ی ماتریس فاصله‌ها در پایگاه داده، پر کردن آن با مقادیر پیش‌فرض و سازوکار به‌روزرسانی آن</td></tr>
+          <tr><td><span class="id">T2</span></td><td><span class="pill dev">توسعه</span></td><td>الگوریتم محاسبه‌ی زمان پیاده‌روی مجموعه‌ای از اردرها در بهینه‌ترین مسیر، از خانواده‌ی TSP، در پایگاه داده</td></tr>
+          <tr><td><span class="id">T3</span></td><td><span class="pill dev">توسعه</span></td><td>اسکریپت اتمی برای ساخت و به‌روزرسانی hash map و مجموعه‌های sorted set با رسیدن هر اردر جدید</td></tr>
+          <tr><td><span class="id">T4</span></td><td><span class="pill dev">توسعه</span></td><td>اسکریپت اتمی برای برداشتن اردرِ دارای اولویت و سه اردر نزدیک به آن و اعمال اثر حذفشان روی hash map</td></tr>
+          <tr><td><span class="id">T5</span></td><td><span class="pill dev">توسعه</span></td><td>بارگذاری ماتریس واقعی تیم X در پایگاه داده</td></tr>
+          <tr><td><span class="id">T10</span></td><td><span class="pill dev">توسعه</span></td><td>جایگزینی راه‌حل فعلی با راه‌حل جدید، همراه با Feature flag و انتشار انبار به انبار</td></tr>
+          <tr><td><span class="id">E1</span></td><td><span class="pill ext">بیرونی</span></td><td>تهیه‌ی ماتریس زمان جابه‌جایی میان لوکیشن‌ها توسط تیم X</td></tr>
+        </tbody>
+      </table></div>
+      <p>شماره‌ی آیتم‌ها پشت سر هم نیست، زیرا آیتم‌های T6 تا T9 در مرحله‌ی بعد به فهرست اضافه می‌شوند.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section id="step-4" class="step band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۴</span>
+      <div>
+        <h2>یافتن کارهای جاافتاده <span class="hl">با فهرست وارسی</span></h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>یکی از رایج‌ترین منشأهای خطا در تخمین، کارهایی است که هیچ‌کس آن‌ها را نمی‌بیند. چنین کارهایی اصلاً در فهرست کارها وجود ندارند و در نتیجه سهم آن‌ها در تخمین صفر است. برای کم کردن این خطا، پیش از تخمین زدن فهرست وارسی (چک‌لیست) زیر را مرور می‌کنیم. در برابر هر ردیف یا شماره‌ی آیتم‌هایی را می‌نویسیم که آن ردیف را پوشش می‌دهند، یا عبارت «لازم نیست» را همراه با دلیلش می‌نویسیم.</p>
+    </div>
+    <div class="tbl-wrap rv"><table>
+      <thead><tr><th class="num">ردیف</th><th>دسته</th><th>پرسشی که باید پاسخ داد</th></tr></thead>
+      <tbody id="ckTable"></tbody>
+    </table></div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۴ در مثال</span>
+      <p>تیم فهرست وارسی را روی فهرست اولیه‌ی آیتم‌ها اجرا کرد. با دکمه‌ی زیر می‌توان این مرور را ردیف به ردیف دنبال کرد و دید که هر ردیف چه کار جاافتاده‌ای را آشکار می‌کند. آیتم‌های تازه روی تخته‌ی کنار فهرست ظاهر می‌شوند.</p>
+      <div class="svg-btns">
+        <button class="btn" id="ckRun">مرور فهرست وارسی روی مثال</button>
+        <button class="btn ghost small" id="ckAll">نمایش یکجای نتیجه</button>
+      </div>
+      <div class="runner">
+        <div id="ckRows"></div>
+        <div class="board">
+          <h4>تخته‌ی آیتم‌های کاری</h4>
+          <div class="counter"><span id="ckCount">۷</span> <small>آیتم در فهرست</small></div>
+          <div class="chips" id="ckChips" style="margin-top:12px"></div>
+          <div class="legend" style="color:var(--cream);margin-top:14px">
+            <span><i style="background:var(--sage-l)"></i>توسعه</span>
+            <span><i style="background:var(--yellow-l)"></i>Spike</span>
+            <span><i style="background:var(--orange-l)"></i>بیرونی</span>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:20px">آیتم‌هایی که در این مرحله به فهرست اضافه شدند در جدول زیر آمده‌اند:</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>نوع</th><th>شرح</th></tr></thead>
+        <tbody>
+          <tr><td><span class="id">S1</span></td><td><span class="pill spike">Spike</span></td><td>بررسی طراحی و کارایی ساختار داده در پایگاه داده: تعداد اردرهای هم‌زمان، اندازه‌ی مجموعه‌های sorted set، زمان اجرای اسکریپت‌های اتمی و تعریف دقیق «فاصله‌ی دو اردر»</td></tr>
+          <tr><td><span class="id">T6</span></td><td><span class="pill dev">توسعه</span></td><td>رابط API دستگاه hand-held: ارسال چند اردر، نگاشت خانه‌های ترولی به اردرها و پیشنهاد لوکیشن بعدی پیک</td></tr>
+          <tr><td><span class="id">T7</span></td><td><span class="pill dev">توسعه</span></td><td>ایستگاه بسته‌بندی: نمایش اینکه هر خانه‌ی ترولی به کدام اردر تعلق دارد</td></tr>
+          <tr><td><span class="id">T8</span></td><td><span class="pill dev">توسعه</span></td><td>مسیرهای استثنا: کالای ناموجود، لغو اردر در میانه‌ی پیک و رها شدن پیک، و بازگرداندن اردرها به صف</td></tr>
+          <tr><td><span class="id">T9</span></td><td><span class="pill dev">توسعه</span></td><td>اندازه‌گیری مقدار پایه‌ی زمان پیاده‌روی و ساخت داشبورد مقایسه‌ی پیش و پس از تغییر</td></tr>
+          <tr><td><span class="id">E2</span></td><td><span class="pill ext">بیرونی</span></td><td>تغییر رابط کاربری دستگاه hand-held برای نمایش چهار اردر و خانه‌ی ترولی هر کدام توسط تیم موبایل</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><span class="pin"></span>نتیجه‌ی این مرحله نشان می‌دهد که فهرست وارسی پنج آیتم توسعه و Spike و یک وابستگی بیرونی تازه پیدا کرده است. اگر این آیتم‌ها دیده نمی‌شدند، تخمین نهایی به طور سیستماتیک کمتر از واقعیت درمی‌آمد.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 5 ================= -->
+<section id="step-5" class="step">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۵</span>
+      <div>
+        <h2>تخمین <span class="hl">سه‌نقطه‌ای</span> هر آیتم</h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>در <b>تخمین سه‌نقطه‌ای</b> برای هر آیتم به جای یک عدد، سه عدد ارائه می‌شود که هر کدام پاسخ پرسش جداگانه‌ای است. واحد این عددها <b>روز کاری ایده‌آل</b> است، یعنی روزی که فرد فقط روی همان آیتم کار می‌کند و جلسه یا وقفه‌ای در کارش پیش نمی‌آید. دلیل انتخاب این واحد آن است که افراد زمان خالص انجام یک کار را راحت‌تر و دقیق‌تر حدس می‌زنند. تبدیل روز ایده‌آل به روز واقعی تقویم بعداً با یک ضریب ثابت انجام می‌شود (مرحله‌ی ۷). جدول زیر سه عدد و پرسش مربوط به هر کدام را نشان می‌دهد.</p>
+    </div>
+    <div class="grid3" style="margin:22px 0">
+      <div class="card rv" style="background:var(--sage-l)"><h4>تخمین خوش‌بینانه</h4><p class="sym"><span class="lt">BC (Best Case)</span></p><p style="margin:0">اگر همه چیز خوب پیش برود، این کار چند روز طول می‌کشد؟</p></div>
+      <div class="card rv" style="background:var(--yellow-l)"><h4>محتمل‌ترین تخمین</h4><p class="sym"><span class="lt">ML (Most Likely)</span></p><p style="margin:0">این کار معمولاً چند روز طول می‌کشد؟</p></div>
+      <div class="card rv" style="background:var(--orange-l)"><h4>تخمین بدبینانه</h4><p class="sym"><span class="lt">WC (Worst Case)</span></p><p style="margin:0">اگر مشکلاتی که اکنون می‌توانم تصورشان کنم پیش بیاید، این کار چند روز طول می‌کشد؟</p></div>
+    </div>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>باید توجه داشته باشیم که منظور از تخمین بدبینانه، بروز فاجعه نیست و فقط مشکلات واقع‌بینانه را در بر می‌گیرد. برای سنجیدن این عدد می‌توان از خود پرسید: «اگر این کار را ده بار انجام دهم، آیا دست‌کم نه بار زودتر از این عدد تمام می‌شود؟» اگر پاسخ منفی است، عدد بدبینانه را باید بزرگ‌تر کرد.</p>
+        <p>هر سه عدد برای کار <b>تمام‌شده</b> (Done) داده می‌شوند. کار تمام‌شده کاری است که کد آن نوشته شده، تست‌هایش نوشته و اجرا شده، کد ریویو شده و در شاخه‌ی اصلی ادغام (مرج) شده است. چون زمان تست از ابتدا در عدد تخمین وجود دارد، ضریب جداگانه‌ای برای تست در نظر نمی‌گیریم.</p>
+        <p>پس از تعیین سه عدد، دو قانون زیر را روی عددهای ایده‌آل بررسی می‌کنیم:</p>
+        <ol class="steps">
+          <li>اگر عدد محتمل‌ترین (ML) بیشتر از ۵ روز باشد، آیتم بیش از حد بزرگ است و باید آن را به آیتم‌های کوچک‌تر شکست.</li>
+          <li>اگر عدد بدبینانه (WC) بیشتر از ۴ برابر عدد خوش‌بینانه (BC) باشد، معلوم می‌شود که هنوز چیز مهمی را درباره‌ی این آیتم نمی‌دانیم. در این حالت یا آیتم را می‌شکنیم یا پیش از آن یک Spike قرار می‌دهیم تا ابهام کم شود.</li>
+        </ol>
+        <p>این دو قانون برای وابستگی‌های بیرونی به کار نمی‌روند، زیرا کنترل آن کارها در دست ما نیست. همان‌طور که در مرحله‌ی ۳ گفته شد، وابستگی‌های بیرونی با تاریخ پیگیری و راه جایگزین مدیریت می‌شوند.</p>
+        <p>برای افراد کم‌تجربه‌تر یک قاعده‌ی سرانگشتی هم وجود دارد: اگر نمی‌توانید بگویید اولین کامیت این آیتم چه خواهد بود، آیتم هنوز به اندازه‌ی کافی کوچک نشده است.</p>
+      </div>
+      <div class="rv">
+        <figure class="viz" style="margin-top:0">
+          <svg id="groupSvg" viewBox="0 0 440 330"></svg>
+          <div class="svg-btns"><button class="btn small" id="groupBtn">رو کردن عددهای اعضا</button></div>
+          <figcaption>در تخمین گروهی هر عضو عددهایش را جداگانه می‌نویسد. اختلاف زیاد میان عددها نشانه‌ی دانسته یا فرضی است که دیگران از آن بی‌خبرند.</figcaption>
+        </figure>
+        <p>بهتر است تخمین به صورت گروهی انجام شود. در این شیوه ابتدا هر یک از اعضای تیم به‌تنهایی سه عدد خود را می‌نویسد و سپس عددها با هم مقایسه می‌شوند. هر جا اختلاف زیادی دیده شود، درباره‌ی آن گفت‌وگو می‌شود. اختلاف زیاد معمولاً نشان می‌دهد که یک نفر چیزی را می‌داند یا فرضی کرده است که دیگران از آن بی‌خبرند. به همین دلیل این گفت‌وگوها یکی از بهترین راه‌های پیدا کردن کارهای جاافتاده و فرض‌های پنهان است و افراد کم‌تجربه‌تر هم از استدلال همکاران باتجربه‌تر یاد می‌گیرند.</p>
+      </div>
+    </div>
+
+    <div class="widget rv" id="tpWidget">
+      <div class="w-title"><svg><use href="#i-calc"/></svg>آزمایشگاه تخمین سه‌نقطه‌ای</div>
+      <p style="font-size:15.5px;margin:0 0 6px">با جابه‌جا کردن سه عدد، شکل توزیع زمان انجام کار، میانگین مورد انتظار و انحراف معیار آن تغییر می‌کند و دو قانون این مرحله هم بررسی می‌شوند. با انتخاب هر شناسه، عددهای همان آیتم از مثال بارگذاری می‌شوند.</p>
+      <div class="presets" id="tpPresets"></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0">
+        <span style="font-weight:800;font-size:15px">نوع آیتم:</span>
+        <div class="seg" id="tpType"><button data-t="dev" class="on">توسعه</button><button data-t="spike">Spike</button><button data-t="ext">بیرونی</button></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label><span>خوش‌بینانه (BC)</span><output id="oBC"></output></label><input type="range" id="rBC" min="0.5" max="30" step="0.5"></div>
+        <div class="ctrl"><label><span>محتمل‌ترین (ML)</span><output id="oML"></output></label><input type="range" id="rML" min="0.5" max="30" step="0.5"></div>
+        <div class="ctrl"><label><span>بدبینانه (WC)</span><output id="oWC"></output></label><input type="range" id="rWC" min="0.5" max="30" step="0.5"></div>
+      </div>
+      <svg id="tpSvg" viewBox="0 0 900 262"></svg>
+      <div class="outs">
+        <div class="out"><div class="lab">میانگین مورد انتظار (E)</div><div class="val" id="oE"></div></div>
+        <div class="out"><div class="lab">انحراف معیار (σ)</div><div class="val" id="oS"></div></div>
+        <div class="out"><div class="lab">E تقویمی</div><div class="val" id="oEc"></div></div>
+        <div class="out"><div class="lab">σ تقویمی</div><div class="val" id="oSc"></div></div>
+      </div>
+      <div class="rules" id="tpRules"></div>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۵ در مثال</span>
+      <p>تیم برای هر آیتم سه عدد تخمین زد. عددهای آیتم‌های توسعه و Spike بر حسب روز کاری ایده‌آل‌اند و زمان تست و کد ریویو را هم در بر می‌گیرند. عددهای وابستگی‌های بیرونی بر حسب روز تقویمی‌اند و حدس خود تیم‌اند، زیرا تیم‌های بیرونی هنوز تاریخ تعهدی اعلام نکرده‌اند. در دو ستون آخر جدول، دو قانون این مرحله بررسی شده‌اند.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>نوع</th><th class="num">BC</th><th class="num">ML</th><th class="num">WC</th><th>قانون ۱: آیا ML از ۵ بیشتر است؟</th><th>قانون ۲: نسبت WC به BC</th></tr></thead>
+        <tbody id="estTable"></tbody>
+      </table></div>
+      <p>برای نمونه، نسبت WC به BC در آیتم T4 از تقسیم ۸ بر ۱٫۵ به دست می‌آید که برابر ۵٫۳۳ است و از حد مجاز ۴ بیشتر است. علت بزرگ بودن این بازه آن است که تیم هنوز نمی‌داند آیا لازم است همه‌ی اردرها در sorted set همه‌ی اردرهای دیگر حضور داشته باشند یا نه، و مدیریت هم‌زمانی در این اسکریپت تا چه اندازه پیچیده خواهد بود. این دقیقاً همان پرسشی است که Spike با شناسه‌ی S1 بررسی می‌کند. بنابراین تیم دو تصمیم گرفت: S1 پیش از T3 و T4 انجام شود، و عددهای T4 فعلاً حفظ شوند ولی با این یادداشت که پس از پایان S1 دوباره تخمین زده شوند.</p>
+      <p>بازه‌ی تخمین E1 هم بسیار باز است و از ۱ تا ۳۰ روز را در بر می‌گیرد. چون این آیتم یک وابستگی بیرونی است، به جای شکستن آن، تاریخ پیگیری جدی و راه جایگزین برایش تعیین می‌شود. این کار در بند ۸-۵ انجام خواهد شد.</p>
+      <figure class="viz">
+        <svg id="rangesSvg" viewBox="0 0 900 492"></svg>
+        <figcaption>هر نوار بازه‌ی عدد خوش‌بینانه تا عدد بدبینانه‌ی یک آیتم را نشان می‌دهد و نقطه‌ی سیاه روی آن عدد محتمل‌ترین است. عددهای آیتم‌های توسعه و Spike بر حسب روز ایده‌آل و عددهای وابستگی‌های بیرونی بر حسب روز تقویمی‌اند. بازه‌ی T4 و بازه‌ی بسیار باز E1 در نگاه اول دیده می‌شوند.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 6 ================= -->
+<section id="step-6" class="step band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num">۶</span>
+      <div>
+        <h2>تعیین وابستگی‌ها و <span class="hl">تقسیم کار</span></h2>
+        <span class="phase">گروه اول: فکر کردن و تحلیل</span>
+      </div>
+    </div>
+    <div class="grid2 wide-r">
+      <div class="prose rv">
+        <p><b>پیش‌نیاز</b> یک آیتم، آیتم دیگری است که باید پیش از شروع آن تمام شده باشد. در این مرحله برای هر آیتم دو چیز را مشخص می‌کنیم: مسئول انجام آن و فهرست پیش‌نیازهایش.</p>
+        <p>در این کار دو نکته اهمیت دارد. نکته‌ی اول این است که کارهای یک نفر پشت سر هم انجام می‌شوند. اگر یک نفر مسئول دو آیتم باشد، آیتم دوم را به آیتم اول او وابسته می‌کنیم، حتی اگر از نظر فنی ارتباطی بین آن دو نباشد، زیرا یک نفر نمی‌تواند هم‌زمان روی دو کار تمرکز کند.</p>
+        <p>نکته‌ی دوم این است که فقط پیش‌نیازهای مستقیم را می‌نویسیم. برای مثال اگر آیتم C به B و آیتم B به A وابسته باشد، لازم نیست A را در فهرست پیش‌نیازهای C بنویسیم، چون این وابستگی از طریق B خودبه‌خود در محاسبات وارد می‌شود.</p>
+      </div>
+      <figure class="viz rv">
+        <svg id="s6Svg" viewBox="0 0 420 330"></svg>
+        <figcaption>در بالا، دو کار یک نفر حتی بدون ارتباط فنی پشت سر هم قرار می‌گیرند. در پایین، پیکان مستقیم A به C لازم نیست، چون این وابستگی از طریق B برقرار است.</figcaption>
+      </figure>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۶ در مثال</span>
+      <p>تیم آیتم‌های توسعه و Spike را میان دو دولوپر به این شکل تقسیم کرد. دولوپر A به ترتیب آیتم‌های S1، T9، T3، T4 و T8 را انجام می‌دهد و دولوپر B به ترتیب آیتم‌های T1، T2، T6، T7، T5 و T10 را.</p>
+      <div id="lanes" style="margin:14px 0 6px"></div>
+      <p>جدول زیر پیش‌نیازهای هر آیتم و دلیل هر وابستگی را نشان می‌دهد. همان‌طور که در بخش روش گفته شد، هر آیتم به آیتم قبلی همان دولوپر هم وابسته شده است و فقط پیش‌نیازهای مستقیم نوشته شده‌اند.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>مسئول</th><th>پیش‌نیازها</th><th>دلیل</th></tr></thead>
+        <tbody>
+          <tr><td><span class="id">S1</span></td><td>دولوپر A</td><td>ندارد</td><td>نخستین کار دولوپر A</td></tr>
+          <tr><td><span class="id">T1</span></td><td>دولوپر B</td><td>ندارد</td><td>نخستین کار دولوپر B</td></tr>
+          <tr><td><span class="id">E1</span></td><td>تیم X</td><td>ندارد</td><td>درخواست آن از روز اول پروژه ارسال می‌شود.</td></tr>
+          <tr><td><span class="id">E2</span></td><td>تیم موبایل</td><td>ندارد</td><td>قرارداد API در جلسه‌ی آغاز پروژه نهایی شده است (فرض A5).</td></tr>
+          <tr><td><span class="id">T9</span></td><td>دولوپر A</td><td><span class="id">S1</span></td><td>کار قبلی دولوپر A</td></tr>
+          <tr><td><span class="id">T2</span></td><td>دولوپر B</td><td><span class="id">T1</span></td><td>الگوریتم، ماتریس فاصله‌ها را از پایگاه داده می‌خواند.</td></tr>
+          <tr><td><span class="id">T3</span></td><td>دولوپر A</td><td><span class="id">T2</span> و <span class="id">T9</span></td><td>امتیاز هر اردر با الگوریتم T2 حساب می‌شود و T9 کار قبلی دولوپر A است. وابستگی به S1 از طریق T9 برقرار است.</td></tr>
+          <tr><td><span class="id">T4</span></td><td>دولوپر A</td><td><span class="id">T3</span></td><td>اردرها از ساختاری برداشته می‌شوند که T3 آن را می‌سازد.</td></tr>
+          <tr><td><span class="id">T6</span></td><td>دولوپر B</td><td><span class="id">T2</span></td><td>پیشنهاد لوکیشن بعدی از مسیر بهینه‌ای می‌آید که T2 حساب می‌کند. T2 کار قبلی دولوپر B هم هست.</td></tr>
+          <tr><td><span class="id">T7</span></td><td>دولوپر B</td><td><span class="id">T6</span></td><td>نگاشت خانه‌های ترولی به اردرها در T6 ساخته می‌شود.</td></tr>
+          <tr><td><span class="id">T8</span></td><td>دولوپر A</td><td><span class="id">T4</span></td><td>بازگرداندن اردرها به صف، عکسِ عملیات برداشتن آن‌ها در T4 است.</td></tr>
+          <tr><td><span class="id">T5</span></td><td>دولوپر B</td><td><span class="id">E1</span> و <span class="id">T7</span></td><td>ماتریس واقعی از E1 می‌رسد و T7 کار قبلی دولوپر B است. وابستگی به T1 از طریق T7 برقرار است.</td></tr>
+          <tr><td><span class="id">T10</span></td><td>دولوپر B</td><td><span class="id">T8</span>، <span class="id">T5</span>، <span class="id">T9</span> و <span class="id">E2</span></td><td>انتشار پس از آماده شدن همه‌ی بخش‌ها انجام می‌شود. وابستگی به بقیه‌ی آیتم‌ها از طریق همین چهار آیتم برقرار است.</td></tr>
+        </tbody>
+      </table></div>
+      <p>نمودار زیر همین وابستگی‌ها را نشان می‌دهد. جهت هر پیکان از پیش‌نیاز به سمت آیتم وابسته است و نمودار از راست به چپ خوانده می‌شود.</p>
+      <figure class="viz">
+        <div class="hint">با بردن نشانگر روی هر آیتم، پیش‌نیازها و آیتم‌های وابسته به آن پررنگ می‌شوند.</div>
+        <svg id="dagSvg" viewBox="0 0 1000 446"></svg>
+        <div class="legend">
+          <span><i style="background:var(--sage-l)"></i>دولوپر A</span>
+          <span><i style="background:var(--yellow-l)"></i>دولوپر B</span>
+          <span><i style="background:var(--orange-l)"></i>وابستگی بیرونی</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 7 ================= -->
+<section id="step-7" class="step">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num calc">۷</span>
+      <div>
+        <h2>محاسبه‌ی میانگین و انحراف معیار و <span class="hl">تبدیل به روز تقویمی</span></h2>
+        <span class="phase calc">گروه دوم: محاسبه و پیگیری</span>
+      </div>
+    </div>
+
+    <h3><span class="sub">۷-۱</span>محاسبه‌ی میانگین مورد انتظار و انحراف معیار</h3>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>از سه عدد هر آیتم دو مقدار به دست می‌آوریم. <b>میانگین مورد انتظار</b> (E) زمانی است که اگر این کار بارها و بارها انجام شود، به طور میانگین صرف آن می‌شود. <b>انحراف معیار</b> (σ، خوانده می‌شود سیگما) اندازه‌ی عدم قطعیت ما درباره‌ی آن کار را نشان می‌دهد. هرچه فاصله‌ی عدد خوش‌بینانه تا عدد بدبینانه بیشتر باشد، σ بزرگ‌تر است و ما درباره‌ی زمان انجام کار نامطمئن‌تریم.</p>
+        <div class="formula">
+          <div class="row"><span class="k">E</span> = <span class="frac"><span>BC + 4×ML + WC</span><span>6</span></span></div>
+          <div class="row"><span class="k">σ</span> = <span class="frac"><span>WC − BC</span><span>6</span></span></div>
+        </div>
+        <p>این دو فرمول از روشی به نام <b>PERT</b> گرفته شده‌اند. در فرمول E، عدد محتمل‌ترین وزن ۴ دارد، چون احتمال وقوعش از دو عدد دیگر بیشتر است، و دو عدد دیگر هر کدام وزن ۱ دارند. جمع وزن‌ها ۶ است و به همین دلیل حاصل را بر ۶ تقسیم می‌کنیم. در فرمول σ فرض شده است که فاصله‌ی حالت خوش‌بینانه تا حالت بدبینانه تقریباً برابر ۶ انحراف معیار است.</p>
+      </div>
+      <figure class="viz rv">
+        <svg id="weightsSvg" viewBox="0 0 440 330"></svg>
+        <figcaption>در بالا، شش سهم وزن: یک سهم برای BC، چهار سهم برای ML و یک سهم برای WC. در پایین، بازه‌ی BC تا WC به شش قسمت تقسیم شده و هر قسمت یک σ است.</figcaption>
+      </figure>
+    </div>
+
+    <h3><span class="sub">۷-۲</span>تبدیل روز ایده‌آل به روز تقویمی</h3>
+    <div class="prose rv">
+      <p>هیچ‌کس تمام روز کاری خود را صرف کار پروژه نمی‌کند. جلسه‌ها، کد ریویوی کار دیگران، پاسخ به پرسش‌های پشتیبانی و نوبت آن‌کال بخشی از هر روز را می‌گیرند. به سهمی از روز کاری که واقعاً صرف کار پروژه می‌شود <b>ضریب تمرکز</b> (Focus Factor) گفته می‌شود. برای مثال ضریب تمرکز ۰٫۷ به این معناست که ۷۰٪ از هر روز کاری صرف پروژه می‌شود.</p>
+    </div>
+    <div class="widget rv">
+      <div class="w-title"><svg><use href="#i-calc"/></svg>یک روز کاری از نزدیک</div>
+      <div class="daybar" id="daybar">
+        <div class="proj" style="flex-basis:70%">کار پروژه</div>
+        <div class="meet" style="flex-basis:10%">جلسه</div>
+        <div class="rev" style="flex-basis:8%">ریویو</div>
+        <div class="sup" style="flex-basis:7%">پشتیبانی</div>
+        <div class="onc" style="flex-basis:5%">آن‌کال</div>
+      </div>
+      <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px">سهم بخش‌های غیرپروژه‌ای در این نوار فقط نمایشی است. ضریب تمرکز واقعی هر تیم با اندازه‌گیری به دست می‌آید.</p>
+      <div class="ctrl" style="max-width:520px"><label><span>ضریب تمرکز</span><output id="oFF"></output></label><input type="range" id="rFF" min="0.4" max="1" step="0.05" value="0.7"></div>
+      <div class="outs">
+        <div class="out"><div class="lab">یک روز ایده‌آل برابر است با</div><div class="val" id="ffOne"></div></div>
+        <div class="out"><div class="lab">E تقویمی آیتم T1 (E ایده‌آل ۳٫۰۸)</div><div class="val" id="ffT1"></div></div>
+        <div class="out"><div class="lab">E تقویمی آیتم T4 (E ایده‌آل ۳٫۵۸)</div><div class="val" id="ffT4"></div></div>
+      </div>
+    </div>
+    <div class="formula rtl rv">
+      <div class="row"><span class="k">E تقویمی</span> = <span>E ایده‌آل ÷ ضریب تمرکز</span></div>
+      <div class="row"><span class="k">σ تقویمی</span> = <span>σ ایده‌آل ÷ ضریب تمرکز</span></div>
+    </div>
+    <div class="prose rv">
+      <p>این تبدیل فقط برای آیتم‌های توسعه و Spike انجام می‌شود. عددهای وابستگی بیرونی از ابتدا بر حسب روز تقویمی‌اند، چون تاریخ تحویل تیم دیگر را نشان می‌دهند، و بنابراین تغییری نمی‌کنند.</p>
+      <p>ضریب تمرکز را نباید حدس زد و باید آن را اندازه گرفت. برای این کار در چند اسپرینت گذشته، جمع تخمین ایده‌آل کارهای تمام‌شده را بر تعداد روزهای کاری در دسترس تیم تقسیم می‌کنیم.</p>
+    </div>
+
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اجرای مرحله‌ی ۷ در مثال</span>
+      <h3 style="margin-top:6px">محاسبه‌ی سه نمونه به‌طور کامل</h3>
+      <p>برای اینکه روش محاسبه روشن شود، ابتدا سه آیتم را به‌طور کامل حساب می‌کنیم. عددهای آیتم T1 عبارت‌اند از BC برابر ۱٫۵، ML برابر ۳ و WC برابر ۵. عددهای آیتم T4 عبارت‌اند از BC برابر ۱٫۵، ML برابر ۳ و WC برابر ۸. چون این دو آیتم از نوع توسعه‌اند، E و σ آن‌ها را بر ضریب تمرکز ۰٫۷ تقسیم می‌کنیم تا به روز تقویمی تبدیل شوند. آیتم E1 یک وابستگی بیرونی است و عددهای آن از ابتدا بر حسب روز تقویمی‌اند. بنابراین فقط E و σ آن را حساب می‌کنیم و تبدیلی انجام نمی‌دهیم. با دکمه‌ی زیر محاسبه سطر به سطر نمایش داده می‌شود.</p>
+      <div class="svg-btns">
+        <div class="seg" id="calcPick"><button data-k="T1" class="on">آیتم T1</button><button data-k="T4">آیتم T4</button><button data-k="E1">آیتم E1</button></div>
+        <button class="btn small" id="calcNext">سطر بعدی</button>
+        <button class="btn ghost small" id="calcReset">از نو</button>
+      </div>
+      <div class="formula calc-lines" id="calcLines"></div>
+      <h3>جدول کامل</h3>
+      <p>همین محاسبات برای همه‌ی آیتم‌ها انجام شده و نتیجه در جدول زیر آمده است. ستون آخر واریانس تقویمی (σ²) است که در مرحله‌ی ۸ به آن نیاز داریم.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>نوع</th><th class="num">E ایده‌آل</th><th class="num">σ ایده‌آل</th><th>تبدیل</th><th class="num">E تقویمی</th><th class="num">σ تقویمی</th><th class="num">σ² تقویمی</th></tr></thead>
+        <tbody id="fullTable"></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 8 ================= -->
+<section id="step-8" class="step band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num calc">۸</span>
+      <div>
+        <h2>محاسبه‌ی مسیر بحرانی و <span class="hl">سطح اطمینان</span></h2>
+        <span class="phase calc">گروه دوم: محاسبه و پیگیری</span>
+      </div>
+    </div>
+
+    <!-- 8-1 -->
+    <h3><span class="sub">۸-۱</span>زمان‌بندی رو به جلو</h3>
+    <div class="prose rv">
+      <p>در <b>زمان‌بندی رو به جلو</b> (Forward Pass)، زمان شروع و پایان هر آیتم را از ابتدای پروژه به سمت جلو حساب می‌کنیم. ابتدا آیتم‌ها را به ترتیبی می‌چینیم که هر آیتم پس از همه‌ی پیش‌نیازهایش بیاید. سپس برای هر آیتم دو مقدار زیر را حساب می‌کنیم:</p>
+    </div>
+    <div class="formula rtl rv">
+      <div class="row"><span class="k">شروع</span> = <span>بزرگ‌ترین «پایان» در میان پیش‌نیازها</span> <span class="c">(اگر پیش‌نیازی ندارد، صفر)</span></div>
+      <div class="row"><span class="k">پایان</span> = <span>شروع + E تقویمی</span></div>
+    </div>
+    <div class="prose rv">
+      <p>پیش‌نیازی را که دیرتر از همه تمام می‌شود <b>پیش‌نیاز تعیین‌کننده</b> می‌نامیم، چون زمان شروع آیتم را همین پیش‌نیاز تعیین می‌کند.</p>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>زمان‌بندی رو به جلو در مثال</span>
+      <p>روز صفر را روز آغاز پروژه در نظر می‌گیریم. ردیف‌های جدول زیر به ترتیبی چیده شده‌اند که هر آیتم پس از پیش‌نیازهایش آمده باشد. در ستون دوم، عدد داخل پرانتز روز پایان هر پیش‌نیاز است.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>شناسه</th><th>پیش‌نیازها و روز پایان آن‌ها</th><th class="num">شروع (بزرگ‌ترین پایان)</th><th>پیش‌نیاز تعیین‌کننده</th><th class="num">E تقویمی</th><th class="num">پایان (شروع + E)</th></tr></thead>
+        <tbody id="fpTable"></tbody>
+      </table></div>
+      <p>برای نمونه محاسبه‌ی ردیف T3 را مرور می‌کنیم. پیش‌نیازهای T3 آیتم‌های T2 با روز پایان ۶٫۹۰ و T9 با روز پایان ۵٫۷۱ هستند. بزرگ‌ترین این دو عدد ۶٫۹۰ است، پس T3 در روز ۶٫۹۰ شروع می‌شود و پیش‌نیاز تعیین‌کننده‌ی آن T2 است. روز پایان T3 از جمع ۶٫۹۰ و ۶٫۹۰ به دست می‌آید که با دقت کامل برابر ۱۳٫۸۱ است.</p>
+      <p>با استفاده از همین جدول می‌توان برنامه‌ی کاری هر دولوپر را هم به دست آورد. نمودار زیر برنامه‌ی هر دولوپر و هر تیم بیرونی را روی محور روزها نشان می‌دهد. محور افقی روزهای پروژه را از روز صفر نشان می‌دهد و بخش‌های هاشورخورده زمان انتظار دولوپرهاست.</p>
+      <figure class="viz">
+        <div class="svg-btns">
+          <button class="btn small" id="ganttPlay">پخش زمان‌بندی رو به جلو</button>
+          <button class="btn green small" id="ganttCrit">یافتن مسیر بحرانی</button>
+          <button class="btn ghost small" id="ganttReset">از نو</button>
+        </div>
+        <svg id="ganttSvg" viewBox="0 0 1000 360"></svg>
+        <figcaption id="ganttCap">دولوپر A از روز ۵٫۷۱ تا ۶٫۹۰ منتظر تمام شدن T2 می‌ماند و دولوپر B از روز ۱۵٫۹۵ تا ۲۳٫۶۹ منتظر تمام شدن T8 است.</figcaption>
+      </figure>
+    </div>
+
+    <!-- 8-2 -->
+    <h3><span class="sub">۸-۲</span>یافتن مسیر بحرانی</h3>
+    <div class="prose rv">
+      <p>آیتمی که دیرتر از همه تمام می‌شود، پایان پروژه را مشخص می‌کند. از این آیتم شروع می‌کنیم و هر بار به پیش‌نیاز تعیین‌کننده‌ی آن برمی‌گردیم تا به آیتمی برسیم که هیچ پیش‌نیازی ندارد. زنجیره‌ای که به این ترتیب به دست می‌آید <b>مسیر بحرانی</b> (Critical Path) نام دارد. هر تأخیری در آیتم‌های مسیر بحرانی به همان اندازه پایان کل پروژه را عقب می‌اندازد.</p>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>مسیر بحرانی در مثال</span>
+      <p>آیتمی که دیرتر از همه تمام می‌شود T10 است که در روز ۲۸٫۸۱ پایان می‌یابد. از T10 شروع می‌کنیم و هر بار به پیش‌نیاز تعیین‌کننده بازمی‌گردیم. پیش‌نیاز تعیین‌کننده‌ی T10 آیتم T8 است، پیش‌نیاز تعیین‌کننده‌ی T8 آیتم T4، پیش‌نیاز تعیین‌کننده‌ی T4 آیتم T3، پیش‌نیاز تعیین‌کننده‌ی T3 آیتم T2 و پیش‌نیاز تعیین‌کننده‌ی T2 آیتم T1 است. آیتم T1 پیش‌نیازی ندارد و مسیر در همین‌جا تمام می‌شود. بنابراین مسیر بحرانی این پروژه از ابتدا تا انتها به ترتیب از آیتم‌های T1، T2، T3، T4، T8 و T10 می‌گذرد.</p>
+      <figure class="viz">
+        <svg id="cpSvg" viewBox="0 0 1000 150"></svg>
+      </figure>
+      <p>نکته‌ی جالب توجه این است که آیتم E1، با آنکه طولانی‌ترین و نامطمئن‌ترین آیتم پروژه است، روی مسیر بحرانی قرار ندارد. علت آن است که پس از اضافه شدن کارهای جاافتاده، زنجیره‌ی کارهای توسعه از زمان انتظار برای تیم X طولانی‌تر شده است.</p>
+    </div>
+
+    <!-- 8-3 -->
+    <h3><span class="sub">۸-۳</span>محاسبه‌ی P50 و P85</h3>
+    <div class="prose rv">
+      <p>در این روش، <b>P50</b> روزی است که پروژه با احتمال ۵۰٪ تا آن روز تمام می‌شود و <b>P85</b> روزی است که پروژه با احتمال ۸۵٪ تا آن روز تمام می‌شود. برای محاسبه‌ی آن‌ها ابتدا میانگین و انحراف معیار کل پروژه را به دست می‌آوریم:</p>
+    </div>
+    <div class="formula rtl rv">
+      <div class="row"><span class="k">E پروژه</span> = <span>جمع E آیتم‌های مسیر بحرانی</span> <span class="c">(برابر با «پایان» آخرین آیتم)</span></div>
+      <div class="row"><span class="k">σ پروژه</span> = <span>جذر ( جمع σ² آیتم‌های مسیر بحرانی )</span></div>
+      <div class="row"><span class="k">P50</span> ≈ <span>E پروژه</span></div>
+      <div class="row"><span class="k">P85</span> ≈ <span>E پروژه + 1.04 × σ پروژه</span></div>
+    </div>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>در این فرمول‌ها σ² <b>واریانس</b> نام دارد و برابر با مجذور انحراف معیار است. شاید این پرسش پیش بیاید که چرا انحراف معیارها را مستقیماً با هم جمع نمی‌کنیم. پاسخ این است که احتمال آنکه همه‌ی آیتم‌ها هم‌زمان به بدترین حالت خود برسند بسیار کم است. در عمل وقتی یکی از کارها عقب می‌افتد، کار دیگری زودتر از انتظار تمام می‌شود و بخشی از تأخیر را جبران می‌کند. نظریه‌ی آمار نشان می‌دهد که در جمع چند مقدار نامطمئن مستقل، واریانس‌ها با هم جمع می‌شوند و انحراف معیار کل برابر جذر این جمع است.</p>
+        <p>وقتی تعداد آیتم‌ها زیاد باشد، جمع زمان آن‌ها تقریباً از <b>توزیع نرمال</b> پیروی می‌کند. توزیع نرمال همان منحنی زنگوله‌ای شکل آشناست. در این توزیع می‌توان برای هر سطح اطمینان یک ضریب به نام <b>z</b> پیدا کرد که نشان می‌دهد چند برابر σ باید به میانگین اضافه کنیم. جدول کنار این متن ضریب‌های رایج را نشان می‌دهد.</p>
+      </div>
+      <div class="rv">
+        <div class="tbl-wrap" style="margin-top:0"><table>
+          <thead><tr><th class="num">سطح اطمینان</th><th class="num">ضریب z</th><th class="num">فرمول</th></tr></thead>
+          <tbody>
+            <tr><td class="num">۵۰٪</td><td class="num">۰</td><td class="num lt">E</td></tr>
+            <tr><td class="num">۸۰٪</td><td class="num">۰٫۸۴</td><td class="num lt">E + 0.84σ</td></tr>
+            <tr class="hot"><td class="num">۸۵٪</td><td class="num">۱٫۰۴</td><td class="num lt">E + 1.04σ</td></tr>
+            <tr><td class="num">۹۰٪</td><td class="num">۱٫۲۸</td><td class="num lt">E + 1.28σ</td></tr>
+            <tr><td class="num">۹۵٪</td><td class="num">۱٫۶۵</td><td class="num lt">E + 1.65σ</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="viz">
+          <svg id="sumSvg" viewBox="0 0 440 230"></svg>
+          <figcaption>جمع ساده‌ی σها عدم قطعیت را بیش از اندازه نشان می‌دهد، چون فرض می‌کند همه‌ی کارها با هم به بدترین حالت می‌رسند. جذر جمع واریانس‌ها عدد کوچک‌تر و واقع‌بینانه‌تری می‌دهد.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>از همین جدول به شکل وارونه هم می‌توان استفاده کرد. اگر روز معینی داشته باشیم و بخواهیم بدانیم پروژه با چه احتمالی تا آن روز تمام می‌شود، ابتدا z را از فرمول <span class="lt">z = (روز − E) ÷ σ</span> حساب می‌کنیم و سپس احتمال متناظر با آن را از جدول یا از تابع توزیع نرمال تجمعی به دست می‌آوریم. ابزار زیر هر دو جهت این محاسبه را برای پروژه‌ی مثال انجام می‌دهد.</p>
+    </div>
+    <div class="widget rv">
+      <div class="w-title"><svg><use href="#i-calc"/></svg>منحنی سطح اطمینان پروژه‌ی مثال</div>
+      <div class="seg" id="nMode" style="margin-bottom:8px"><button data-m="p" class="on">از سطح اطمینان به روز</button><button data-m="d">از روز به احتمال</button></div>
+      <div class="presets" id="nPresets"></div>
+      <div class="ctrl"><label id="nLabel"><span id="nLabelT">سطح اطمینان</span><output id="oN"></output></label><input type="range" id="rN" min="50" max="99" step="1" value="85"></div>
+      <svg id="normSvg" viewBox="0 0 900 290"></svg>
+      <div class="outs">
+        <div class="out"><div class="lab">ضریب z</div><div class="val" id="oZ"></div></div>
+        <div class="out"><div class="lab">روز پایان</div><div class="val" id="oDay"></div></div>
+        <div class="out"><div class="lab">احتمال تمام شدن تا این روز</div><div class="val" id="oP"></div></div>
+      </div>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>محاسبه‌ی P50 و P85 در مثال</span>
+      <p>جدول زیر آیتم‌های مسیر بحرانی را همراه با میانگین، واریانس و سهم هر کدام در عدم قطعیت پروژه نشان می‌دهد. سهم هر آیتم از تقسیم واریانس آن بر جمع واریانس‌ها (۶٫۲۴) به دست آمده است.</p>
+      <div class="grid2">
+        <div class="tbl-wrap" style="margin-top:0"><table>
+          <thead><tr><th>آیتم مسیر بحرانی</th><th class="num">E تقویمی</th><th class="num">σ² تقویمی</th><th class="num">سهم در عدم قطعیت</th></tr></thead>
+          <tbody id="cpTable"></tbody>
+        </table></div>
+        <figure class="viz" style="margin-top:0">
+          <svg id="shareSvg" viewBox="0 0 440 280"></svg>
+          <figcaption>آیتم T4 به‌تنهایی حدود ۳۸٪ از عدم قطعیت پروژه را می‌سازد.</figcaption>
+        </figure>
+      </div>
+      <p>با این عددها، میانگین و انحراف معیار پروژه و سپس P50 و P85 را حساب می‌کنیم:</p>
+      <div class="formula">
+        <div class="row"><span class="k">E</span> = 4.40 + 2.50 + 6.90 + 5.12 + 4.76 + 5.12 = <span class="k">28.81</span></div>
+        <div class="row"><span class="k">σ</span> = √6.24 = <span class="k">2.50</span></div>
+        <div class="row"><span class="k">P50</span> ≈ 28.81</div>
+        <div class="row"><span class="k">P85</span> ≈ 28.81 + 1.04 × 2.50 = <span class="k">31.40</span></div>
+      </div>
+      <p>بنابراین P50 تقریباً ۲۸٫۸ روز کاری و P85 تقریباً ۳۱٫۴ روز کاری است. درصدهای سهم در جدول گرد شده‌اند. برای نمونه سهم دقیق T4 از تقسیم ۲٫۳۹۵ بر ۶٫۲۳۶ به دست می‌آید و برابر ۳۸٫۴٪ است.</p>
+    </div>
+
+    <!-- 8-4 -->
+    <h3><span class="sub">۸-۴</span>بررسی مسیرهای موازی (اثر ادغام)</h3>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>فرض کنید دو مسیر موازی داریم که هر کدام با احتمال ۸۵٪ تا روز X تمام می‌شوند. احتمال آنکه هر دو مسیر تا روز X تمام شوند از ضرب ۰٫۸۵ در ۰٫۸۵ به دست می‌آید که تقریباً ۷۲٪ است. پس وقتی چند مسیر موازی به یک نقطه می‌رسند، احتمال به موقع تمام شدن همه‌ی آن‌ها از احتمال هر مسیر به‌تنهایی کمتر است. به این پدیده <b>اثر ادغام</b> (Merge Bias) گفته می‌شود.</p>
+        <p>به همین دلیل پس از محاسبه‌ی P85، مسیرهای موازی‌ای را که به پایان پروژه می‌رسند بررسی می‌کنیم. مسیرهایی که آیتم پرریسکی مانند یک وابستگی بیرونی با σ بزرگ دارند، اهمیت بیشتری دارند. مراحل این بررسی به ترتیب زیر است:</p>
+        <ol class="steps">
+          <li>برای هر مسیر موازی، میانگین و انحراف معیار آن را تا پایان پروژه به همان روش بند ۸-۳ حساب می‌کنیم.</li>
+          <li>احتمال تمام شدن آن مسیر تا روز P85 را با فرمول <span class="lt">z = (P85 − E) ÷ σ</span> و جدول ضریب‌ها به دست می‌آوریم.</li>
+          <li>احتمال همه‌ی مسیرها را، از جمله احتمال ۸۵٪ مسیر بحرانی، در هم ضرب می‌کنیم.</li>
+          <li>اگر حاصل‌ضرب کمتر از ۸۵٪ شد، روز را اندکی جلو می‌بریم و محاسبه را تکرار می‌کنیم تا حاصل‌ضرب به ۸۵٪ برسد. روزی که به دست می‌آید <b>P85 اصلاح‌شده</b> است.</li>
+        </ol>
+        <p>اگر مسیر موازی بسیار کوتاه‌تر از مسیر بحرانی باشد، احتمال آن نزدیک به ۱۰۰٪ است و اثری بر نتیجه ندارد. اما وقتی چند مسیر با طول نزدیک به هم داشته باشیم، اثر ادغام می‌تواند چند روز به تخمین اضافه کند.</p>
+      </div>
+      <div class="rv">
+        <figure class="viz" style="margin-top:0">
+          <svg id="mergeSvg" viewBox="0 0 440 330"></svg>
+          <figcaption>هر نوار رنگی احتمال تمام شدن یک مسیر را نشان می‌دهد. فقط خانه‌ی مشترک دو نوار، یعنی حدود ۷۲٪ از مربع، حالتی است که هر دو مسیر به موقع تمام می‌شوند.</figcaption>
+        </figure>
+        <div class="widget" style="margin-top:0">
+          <div class="ctrl"><label><span>تعداد مسیرهای موازی با احتمال ۸۵٪</span><output id="oMP"></output></label><input type="range" id="rMP" min="1" max="6" step="1" value="2"></div>
+          <svg id="mpSvg" viewBox="0 0 440 170"></svg>
+          <p style="font-size:14px;color:var(--ink-soft);margin:4px 0 0">در این ابزار فرض شده است که مسیرها از هم مستقل‌اند و هر کدام جداگانه با احتمال ۸۵٪ به موقع تمام می‌شوند.</p>
+        </div>
+      </div>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>اثر ادغام در مثال</span>
+      <p>چهار مسیر به آیتم پایانی T10 می‌رسند. جدول زیر برای هر مسیر میانگین و انحراف معیار تا پایان پروژه و احتمال تمام شدنش تا روز ۳۱٫۴۰ را نشان می‌دهد. برای هر مسیر، E از جمع میانگین آیتم‌ها و σ از جذر جمع واریانس آیتم‌ها به دست آمده است.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>مسیر</th><th>آیتم‌ها</th><th class="num">E مسیر</th><th class="num">σ مسیر</th><th class="num">مقدار z</th><th class="num">احتمال تمام شدن تا روز ۳۱٫۴۰</th></tr></thead>
+        <tbody>
+          <tr class="hot"><td>مسیر بحرانی</td><td>T1، T2، T3، T4، T8 و T10</td><td class="num">۲۸٫۸۱</td><td class="num">۲٫۵۰</td><td class="num">۱٫۰۴</td><td class="num">۰٫۸۵۰</td></tr>
+          <tr><td>مسیر وابستگی به تیم X</td><td>E1، T5 و T10</td><td class="num"><span class="lt">۱۱٫۸۳ + ۲٫۱۴ + ۵٫۱۲ = ۱۹٫۱۰</span></td><td class="num"><span class="lt">√(۲۳٫۳۶ + ۰ + ۰٫۶۹) = ۴٫۹۰</span></td><td class="num">۲٫۵۱</td><td class="num">۰٫۹۹۴</td></tr>
+          <tr><td>مسیر وابستگی به تیم موبایل</td><td>E2 و T10</td><td class="num"><span class="lt">۸٫۶۷ + ۵٫۱۲ = ۱۳٫۷۹</span></td><td class="num"><span class="lt">√(۲٫۷۸ + ۰٫۶۹) = ۱٫۸۶</span></td><td class="num">۹٫۴۵</td><td class="num">تقریباً ۱٫۰۰۰</td></tr>
+          <tr><td>زنجیره‌ی کارهای دولوپر B</td><td>T1، T2، T6، T7، T5 و T10</td><td class="num">۲۱٫۰۷</td><td class="num">۱٫۵۰</td><td class="num">۶٫۸۸</td><td class="num">تقریباً ۱٫۰۰۰</td></tr>
+        </tbody>
+      </table></div>
+      <p>مقدار z در این جدول از رابطه‌ی <span class="lt">z = (31.40 − E) ÷ σ</span> به دست آمده است. اکنون احتمال‌ها را در هم ضرب می‌کنیم:</p>
+      <div class="formula rtl"><div class="row"><span class="k">حاصل‌ضرب در روز ۳۱٫۴۰</span> = <span class="lt">0.850 × 0.994 × 1 × 1 = 0.845</span></div></div>
+      <p>این حاصل‌ضرب اندکی کمتر از ۸۵٪ است. پس روز را کمی جلو می‌بریم و دوباره حساب می‌کنیم:</p>
+      <div class="grid2">
+        <div class="tbl-wrap" style="margin-top:0"><table>
+          <thead><tr><th class="num">روز</th><th class="num">احتمال مسیر بحرانی</th><th class="num">احتمال مسیر E1</th><th class="num">حاصل‌ضرب</th></tr></thead>
+          <tbody>
+            <tr><td class="num">۳۱٫۴</td><td class="num">۰٫۸۵۰</td><td class="num">۰٫۹۹۴</td><td class="num">۰٫۸۴۵</td></tr>
+            <tr class="hot"><td class="num">۳۱٫۵</td><td class="num">۰٫۸۵۹</td><td class="num">۰٫۹۹۴</td><td class="num"><b>۰٫۸۵۴</b></td></tr>
+          </tbody>
+        </table></div>
+        <figure class="viz" style="margin-top:0">
+          <svg id="pathsSvg" viewBox="0 0 440 250"></svg>
+          <figcaption>طول هر نوار برابر میانگین مسیر و سایه‌ی کنار آن یک σ است. خط نقطه‌چین روز ۳۱٫۴ را نشان می‌دهد.</figcaption>
+        </figure>
+      </div>
+      <p>در روز ۳۱٫۵ حاصل‌ضرب از ۸۵٪ بیشتر می‌شود. بنابراین <b>P85 اصلاح‌شده تقریباً ۳۱٫۵ روز کاری</b> است. در این مثال اثر ادغام کوچک است و فقط حدود ۰٫۱ روز به تخمین اضافه می‌کند، زیرا مسیرهای موازی بسیار کوتاه‌تر از مسیر بحرانی‌اند. در پروژه‌هایی که چند مسیر با طول نزدیک به هم دارند، این اثر بزرگ‌تر خواهد بود.</p>
+      <p>باید توجه داشت که زنجیره‌ی کارهای دولوپر B در دو آیتم T1 و T2 با مسیر بحرانی مشترک است و بنابراین کاملاً مستقل از آن نیست. چون احتمال این زنجیره تقریباً برابر ۱ است، این وابستگی اثری بر نتیجه ندارد.</p>
+    </div>
+
+    <!-- 8-5 -->
+    <h3><span class="sub">۸-۵</span>شناوری آیتم‌های پرریسک</h3>
+    <div class="prose rv">
+      <p><b>شناوری</b> (Slack) مقدار زمانی است که یک آیتم خارج از مسیر بحرانی می‌تواند دیرتر تمام شود، بدون آنکه پایان پروژه عقب بیفتد. برای هر آیتم پرریسکی که روی مسیر بحرانی نیست، شناوری و احتمال تأثیر آن بر پروژه را این‌گونه حساب می‌کنیم:</p>
+    </div>
+    <div class="formula rtl rv">
+      <div class="row"><span class="k">دیرترین پایان مجاز</span> = <span>شروع آیتم بعدیِ روی مسیر بحرانی − جمع E آیتم‌های میان این دو</span></div>
+      <div class="row"><span class="k">شناوری</span> = <span>دیرترین پایان مجاز − پایان مورد انتظار</span></div>
+      <div class="row"><span class="k">z</span> = <span>شناوری ÷ σ</span></div>
+    </div>
+    <div class="prose rv">
+      <p>احتمال متناظر با این z، احتمال آن است که آیتم پروژه را عقب نیندازد. تاریخ پیگیری جدی هر وابستگی بیرونی را هم باید پیش از دیرترین پایان مجاز آن قرار داد، به‌طوری که اگر به راه جایگزین نیاز شد، زمان کافی برای اجرای آن باقی بماند.</p>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>شناوری در مثال</span>
+      <p>پرریسک‌ترین آیتم پروژه E1 است که انحراف معیار آن ۴٫۸۳ روز است. می‌خواهیم بدانیم این آیتم تا چه زمانی می‌تواند دیر کند بدون آنکه پایان پروژه عقب بیفتد. آیتم T10 که روی مسیر بحرانی قرار دارد در روز ۲۳٫۶۹ شروع می‌شود و میان E1 و T10 فقط آیتم T5 قرار دارد که میانگین آن ۲٫۱۴ روز است. بنابراین:</p>
+      <div class="formula rtl">
+        <div class="row"><span class="k">دیرترین پایان مجاز E1</span> = <span class="lt">23.69 − 2.14 = 21.55</span></div>
+        <div class="row"><span class="k">شناوری E1</span> = <span class="lt">21.55 − 11.83 = 9.71</span> <span class="c">روز</span></div>
+        <div class="row"><span class="k">z</span> = <span class="lt">9.71 ÷ 4.83 = 2.01</span> <span class="c">(احتمال متناظر حدود ۹۷٫۸٪)</span></div>
+      </div>
+      <p>این نتیجه نشان می‌دهد که E1 با احتمال حدود ۹۷٫۸٪ پروژه را عقب نمی‌اندازد و احتمال اینکه باعث تأخیر پروژه شود تقریباً ۲٪ است.</p>
+      <figure class="viz">
+        <svg id="slackSvg" viewBox="0 0 1000 380"></svg>
+        <figcaption>منحنی بالا توزیع روز تحویل E1 است. بخش نارنجی دنباله‌ی آن، یعنی حدود ۲٪، حالتی است که E1 دیرتر از روز ۲۱٫۵۵ برسد و پروژه را عقب بیندازد.</figcaption>
+      </figure>
+      <p>بر این اساس تیم تصمیم گرفت تاریخ پیگیری جدی با تیم X را <b>روز ۱۵</b> قرار دهد. اگر تا روز ۱۵ ماتریس فاصله‌ها نرسد، تیم راه جایگزین را آغاز می‌کند، یعنی فاصله‌ی تقریبی لوکیشن‌ها را از روی مختصات آن‌ها حساب می‌کند (فرض A4). برای این کار حدود شش روز، یعنی تا روز ۲۱٫۵۵، فرصت وجود دارد. باید توجه داشت که راه جایگزین در تخمین فعلی حساب نشده است، چون احتمال نیاز به آن کم است. اگر به آن نیاز پیدا شد، باید جداگانه تخمین زده شود.</p>
+      <p>همین محاسبه برای E2 هم انجام شد. دیرترین پایان مجاز E2 برابر روز شروع T10 یعنی ۲۳٫۶۹ است و شناوری آن از تفاضل ۲۳٫۶۹ و ۸٫۶۷ به دست می‌آید که برابر ۱۵٫۰۲ روز است. ریسک این آیتم ناچیز است، با این حال به تیم موبایل اطلاع داده می‌شود که کارشان باید حداکثر تا <b>روز ۲۳</b> تحویل شود.</p>
+      <div class="note green"><span class="pin"></span>
+        <h4 style="margin-top:0">فرصتی برای کوتاه کردن پروژه</h4>
+        در برنامه‌ی کاری دولوپرها دیدیم که دولوپر B از روز ۱۵٫۹۵ تا روز ۲۳٫۶۹، یعنی حدود ۷٫۷ روز، منتظر تمام شدن T8 می‌ماند. اگر بخشی از کارهای مسیر بحرانی، مثلاً قسمتی از T8 یا آماده‌سازی Feature flag و سازوکار انتشار در T10، به دولوپر B سپرده شود، مسیر بحرانی کوتاه‌تر می‌شود. برای این کار باید آیتم‌های مربوط را شکست و دوباره تخمین زد. در این مثال برای ساده ماندن محاسبات این کار انجام نشده است.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 9 ================= -->
+<section id="step-9" class="step">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num calc">۹</span>
+      <div>
+        <h2><span class="hl">گزارش تخمین</span></h2>
+        <span class="phase calc">گروه دوم: محاسبه و پیگیری</span>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p>گزارش تخمین به ذی‌نفعان چهار جزء دارد. جزء اول دو عدد P50 و P85 است، زیرا یک عدد تکی به‌اشتباه به شکل تعهد شنیده می‌شود. جزء دوم ریسک اصلی است، یعنی آیتمی که بیشترین سهم را در عدم قطعیت تخمین دارد. جزء سوم وابستگی‌هاست، یعنی اینکه چه چیزی را از کدام تیم و تا چه تاریخی لازم داریم. جزء چهارم مفروضات کلیدی است که اگر نادرست از آب درآیند، تخمین تغییر می‌کند.</p>
+      <p>سهم هر آیتم مسیر بحرانی در عدم قطعیت پروژه از تقسیم واریانس آن آیتم بر جمع واریانس‌های مسیر بحرانی به دست می‌آید. آیتمی که بیشترین سهم را دارد، همان جایی است که تلاش مدیریتی، مانند گذاشتن Spike، پیگیری نزدیک‌تر یا شکستن کار میان چند نفر، بیشترین اثر را بر کاهش عدم قطعیت دارد.</p>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>گزارش تخمین مثال</span>
+      <p>با کنار هم گذاشتن نتیجه‌های مرحله‌های قبل، گزارش تخمین به ذی‌نفعان به این شکل نوشته می‌شود. شماره‌ی کنار هر بند جزء متناظر آن در گزارش را نشان می‌دهد.</p>
+      <div class="grid2 wide-r">
+        <blockquote id="report">
+          <p><span class="pill" style="background:var(--yellow)">۱</span> این پروژه را با احتمال ۵۰٪ می‌توان در حدود ۲۹ روز کاری و با احتمال ۸۵٪ در حدود ۳۲ روز کاری به پایان رساند. عدد دوم از گرد کردن ۳۱٫۵ به سمت بالا به دست آمده است.</p>
+          <p><span class="pill" style="background:var(--orange-l)">۲</span> بیشترین سهم در عدم قطعیت این تخمین، با ۳۸٪، به اسکریپت برداشتن اردرها (T4) مربوط است. این ابهام در روز سوم پروژه با یک Spike بررسی می‌شود و پس از آن تخمین به‌روز خواهد شد.</p>
+          <p><span class="pill" style="background:var(--sage)">۳</span> پروژه به دو تیم وابسته است. ماتریس فاصله‌ها باید حداکثر تا روز ۱۵ از تیم X برسد و در غیر این صورت راه جایگزین اجرا می‌شود. تغییر رابط کاربری دستگاه hand-held هم باید حداکثر تا روز ۲۳ از تیم موبایل تحویل گرفته شود.</p>
+          <p><span class="pill" style="background:var(--sage-l)">۴</span> این تخمین بر سه فرض کلیدی استوار است: مسیر پیک از نزدیک‌ترین لوکیشن به ایستگاه بسته‌بندی شروع می‌شود (A3)، مختصات لوکیشن‌ها در سیستم موجود است (A4) و آموزش پیکرها بر عهده‌ی تیم عملیات است (A6).</p>
+        </blockquote>
+        <div>
+          <div class="card" style="text-align:center">
+            <h4>دو عدد اصلی گزارش</h4>
+            <svg id="reportSvg" viewBox="0 0 340 230"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 10 ================= -->
+<section id="step-10" class="step band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <span class="step-num calc">۱۰</span>
+      <div>
+        <h2>بازنگری و <span class="hl">واسنجی</span></h2>
+        <span class="phase calc">گروه دوم: محاسبه و پیگیری</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="prose rv">
+        <p>تخمین یک بار برای همیشه انجام نمی‌شود. هر بار که اطلاعات تازه‌ای به دست می‌آید، تخمین را دوباره محاسبه می‌کنیم. زمان‌های مناسب برای این کار عبارت‌اند از پایان هر Spike، رسیدن به هر مایلستون، نادرست درآمدن یکی از فرض‌ها و اعلام تاریخ تعهد از سوی یک تیم بیرونی.</p>
+        <p>در پروژه‌های طولانی بهتر است از <b>برنامه‌ریزی موج‌وار</b> (Rolling Wave) استفاده کنیم. در این شیوه کارهای دو تا چهار هفته‌ی آینده را با جزئیات کامل می‌شکنیم و کارهای دورتر را با دقت کمتر برنامه‌ریزی می‌کنیم. با جلو رفتن پروژه، کارهای دورتر هم به نوبت با جزئیات بیشتری شکسته می‌شوند.</p>
+      </div>
+      <figure class="viz rv">
+        <div class="svg-btns"><button class="btn small" id="waveBtn">جلو رفتن پروژه</button><button class="btn ghost small" id="waveReset">از نو</button></div>
+        <svg id="waveSvg" viewBox="0 0 440 230"></svg>
+        <figcaption>کارهای نزدیک به قطعه‌های کوچک و دقیق شکسته شده‌اند و کارهای دور هنوز به شکل قطعه‌های بزرگ و مبهم‌اند. با هر بار جلو رفتن، قطعه‌ی بزرگ بعدی شکسته می‌شود.</figcaption>
+      </figure>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <figure class="viz rv" style="margin-top:0">
+        <svg id="calibSvg" viewBox="0 0 440 340"></svg>
+        <figcaption>چرخه‌ی واسنجی: هر پروژه داده‌ای می‌سازد که تخمین‌های پروژه‌ی بعدی را دقیق‌تر می‌کند.</figcaption>
+      </figure>
+      <div class="prose rv">
+        <p>سرانجام برای اینکه تخمین‌های بعدی دقیق‌تر شوند، زمان تخمین‌زده‌شده و زمان واقعی هر آیتم را ثبت می‌کنیم. به مقایسه‌ی تخمین‌ها با نتیجه‌های واقعی و اصلاح شیوه‌ی تخمین بر اساس آن <b>واسنجی</b> (Calibration یا کالیبره کردن) گفته می‌شود. پس از چند پروژه معلوم می‌شود که تیم، یا هر یک از اعضای آن، معمولاً چه اندازه خوش‌بین یا بدبین است و ضریب تمرکز واقعی تیم چقدر است.</p>
+      </div>
+    </div>
+    <div class="example rv">
+      <span class="ex-tag"><svg><use href="#i-pencil"/></svg>مایلستون‌ها و نقاط بازنگری در مثال</span>
+      <p><b>مایلستون</b> نقطه‌ای قابل اندازه‌گیری در پروژه است که در آن بخش مشخصی از کار تحویل شده است. تیم سه مایلستون زیر را تعریف کرد. روز تقریبی هر مایلستون از ستون «پایان» جدول زمان‌بندی رو به جلو خوانده شده است.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>مایلستون</th><th>آیتم‌هایی که باید تمام شده باشند</th><th class="num">روز تقریبی</th></tr></thead>
+        <tbody>
+          <tr><td>مایلستون اول: هسته‌ی الگوریتم آماده است</td><td>T1، T2، T3 و T4</td><td class="num">۱۸٫۹</td></tr>
+          <tr><td>مایلستون دوم: همه‌ی بخش‌ها برای انتشار آماده‌اند</td><td>آیتم‌های مایلستون اول به‌همراه T5، T6، T7، T8، T9، E1 و E2</td><td class="num">۲۳٫۷</td></tr>
+          <tr><td>مایلستون سوم: انتشار در همه‌ی انبارها انجام شده است</td><td>T10</td><td class="num">۲۸٫۸</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="viz">
+        <svg id="msSvg" viewBox="0 0 1000 250"></svg>
+        <figcaption>پرچم‌های سبز مایلستون‌ها و لوزی زرد نقطه‌ی بازنگری پس از پایان Spike را نشان می‌دهند. مایلستون اول و دوم نیز خودشان نقطه‌ی بازنگری‌اند.</figcaption>
+      </figure>
+      <p>تخمین در این نقاط دوباره بازنگری می‌شود: پس از پایان S1 در حدود روز سوم که T3 و T4 دوباره تخمین زده می‌شوند، هر زمان که تیم X یا تیم موبایل تاریخ تعهد اعلام کنند، و هنگام رسیدن به مایلستون اول و دوم. در پایان پروژه نیز زمان تخمین‌زده‌شده و زمان واقعی هر آیتم ثبت می‌شود تا در واسنجی تخمین‌های بعدی به کار آید.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section id="summary">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2>خلاصه‌ی <span class="hl">فرمول‌ها</span></h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <p class="prose rv">برگه‌ی زیر همه‌ی فرمول‌های روش را در یک نگاه نشان می‌دهد. سمت راست محاسبه‌های هر آیتم و سمت چپ محاسبه‌های کل پروژه آمده است.</p>
+    <div class="cheat rv">
+      <svg class="doodle y" style="top:14px;inset-inline-start:18px;width:34px;height:34px"><use href="#i-star"/></svg>
+      <div class="grid2">
+        <div>
+          <h4>برای هر آیتم</h4>
+          <div class="f">E = (BC + 4×ML + WC) / 6<br>σ = (WC − BC) / 6</div>
+          <div class="fr">اگر آیتم توسعه یا Spike است، E و σ بر <span class="k">ضریب تمرکز</span> تقسیم می‌شوند.<br><span class="k">شروع</span> = بزرگ‌ترین پایانِ پیش‌نیازها<br><span class="k">پایان</span> = شروع + E</div>
+        </div>
+        <div>
+          <h4>برای پروژه</h4>
+          <div class="fr"><span class="k">E پروژه</span> = پایانِ آخرین آیتم<br><span class="k">σ پروژه</span> = جذر ( جمع σ² آیتم‌های مسیر بحرانی )</div>
+          <div class="f">P50 ≈ E<br>P85 ≈ E + 1.04 × σ</div>
+          <div class="fr"><span class="k">بررسی اثر ادغام</span>: حاصل‌ضرب احتمال مسیرهای موازی در روز P85 باید دست‌کم ۸۵٪ باشد.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LIMITS ================= -->
+<section id="limits" class="band">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2><span class="hl">محدودیت‌های</span> روش</h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <p class="prose rv">شناختن محدودیت‌های یک روش بخشی از استفاده‌ی درست از آن است. این روش نیز مانند هر روش تخمین دیگری محدودیت‌هایی دارد که در ادامه به آن‌ها اشاره می‌شود.</p>
+    <div class="grid2" style="gap:22px">
+      <div class="card limit rv"><span class="n">۱</span><p style="margin:0">نخستین محدودیت آن است که عددهای ورودی حاصل قضاوت انسان‌اند. روش توضیح‌داده‌شده خطای محاسبه را کم می‌کند، اما خطای قضاوت فقط با واسنجی و مقایسه‌ی تخمین‌ها با نتیجه‌های واقعی کاهش می‌یابد.</p></div>
+      <div class="card limit rv"><span class="n">۲</span><p style="margin:0">دومین محدودیت به فرمول انحراف معیار مربوط است. فرمول <span class="lt">σ = (WC − BC) / 6</span> یک تقریب است. اگر عدد بدبینانه با پرسشی که در مرحله‌ی ۵ مطرح شد تعیین شود، یعنی عددی که کار در نه بار از ده بار زودتر از آن تمام می‌شود، این فرمول عدم قطعیت را کمی کمتر از مقدار واقعی نشان می‌دهد. واسنجی مشخص می‌کند که آیا تیم باید عددهای بدبینانه‌ی بزرگ‌تری بدهد یا نه.</p></div>
+      <div class="card limit rv"><span class="n">۳</span><p style="margin:0">سومین محدودیت آن است که توزیع نرمال فقط یک تقریب است. اگر مسیر بحرانی آیتم‌های کمی داشته باشد یا یک آیتم بسیار نامطمئن بر آن غالب باشد، دقت عدد P85 کاهش می‌یابد.</p></div>
+      <div class="card limit rv"><span class="n">۴</span><p style="margin:0">چهارمین محدودیت به ریسک‌های مشترک مربوط است. فرمول‌ها فرض می‌کنند که آیتم‌ها از هم مستقل‌اند. ریسک‌هایی که همه‌ی آیتم‌ها را هم‌زمان تحت تأثیر قرار می‌دهند، مانند تغییر نیازمندی‌ها یا جدا شدن یکی از اعضای تیم، در این محاسبه دیده نمی‌شوند. بهتر است این ریسک‌ها را جداگانه فهرست کنیم و به ذی‌نفعان اطلاع دهیم و آن‌ها را در یک بافر کلی پنهان نکنیم.</p></div>
+      <div class="card limit rv"><span class="n">۵</span><p style="margin:0">آخرین محدودیت آن است که بررسی اثر ادغام تقریبی است، زیرا مسیرهایی که آیتم مشترک دارند کاملاً از هم مستقل نیستند.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-title rv">
+      <div>
+        <h2><span class="hl">واژه‌نامه</span></h2>
+        <svg class="squiggle"><use href="#i-squig"/></svg>
+      </div>
+    </div>
+    <p class="prose rv">در این بخش اصطلاحات تخصصی به‌کاررفته در آموزش، هر کدام با یک جمله‌ی تعریفی، آمده‌اند. با نوشتن بخشی از یک اصطلاح در کادر زیر، فهرست محدود می‌شود.</p>
+    <input class="gloss-search rv" id="glossSearch" type="search" placeholder="جست‌وجو در واژه‌نامه، برای مثال «شناوری» یا Slack">
+    <div class="gloss" id="gloss"></div>
+  </div>
+</section>
+
+<footer>
+  <svg style="width:60px;height:60px;color:var(--yellow)"><use href="#i-star"/></svg>
+  <div class="end">پایان آموزش</div>
+  <p>برای مرور دوباره‌ی مرحله‌ها می‌توانید به <a href="#roadmap">نقشه‌ی راه</a> بازگردید.</p>
+</footer>
+
+<button class="toTop" id="toTop" aria-label="بازگشت به بالای صفحه"><svg><use href="#i-up"/></svg></button>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const FA="۰۱۲۳۴۵۶۷۸۹";
+const fa=(x,d)=>{let s=(d===undefined)?String(+(+x).toFixed(4)):Number(x).toFixed(d);return s.replace(/-/g,"−").replace(/\d/g,c=>FA[c]).replace(".","٫");};
+const pc=(p,d)=>fa(p*100,d===undefined?0:d)+"٪";
+const NS="http://www.w3.org/2000/svg";
+function S(tag,a,parent,text){const e=document.createElementNS(NS,tag);a=Object.assign({},a||{});
+  if(tag==="text"&&text!==undefined&&/[\u0600-\u06FF]/.test(text)&&!a.direction){a.direction="rtl";const t=a["text-anchor"]||"start";a["text-anchor"]=t==="start"?"end":t==="end"?"start":t;}
+  if(tag==="text"&&!a.direction)a.direction="ltr";
+  for(const k in a)e.setAttribute(k,a[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function H(tag,a,parent,html){const e=document.createElement(tag);if(a)for(const k in a)e.setAttribute(k,a[k]);if(html!==undefined)e.innerHTML=html;if(parent)parent.appendChild(e);return e;}
+const $=id=>document.getElementById(id);
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function invPhi(p){let lo=-8,hi=8;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const C={ink:"#2F2B22",soft:"#5E5747",faint:"#8C8370",green:"#3C5A35",green2:"#5F8350",sage:"#A9BE91",sageL:"#DCE6CB",yellow:"#EFC03E",yellowL:"#F8E4A4",orange:"#D7773A",orangeL:"#F4C9A6",cream:"#FBF6E8",card:"#FFFBF0",paper:"#F3EAD3",red:"#B9523A"};
+const idSpan=id=>`<span class="id">${id}</span>`;
+function faList(arr){if(arr.length===1)return arr[0];return arr.slice(0,-1).join("، ")+" و "+arr[arr.length-1];}
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- data ---------- */
+const FF=0.7;
+const RAW=[
+ ["S1","spike",2,2,2,"A",[]],["T1","dev",1.5,3,5,"B",[]],["T2","dev",1.5,1.5,3,"B",["T1"]],
+ ["T3","dev",3,4.5,8,"A",["T2","T9"]],["T4","dev",1.5,3,8,"A",["T3"]],["T5","dev",1.5,1.5,1.5,"B",["E1","T7"]],
+ ["T6","dev",2,3,5,"B",["T2"]],["T7","dev",1,1.5,3,"B",["T6"]],["T8","dev",2,3,6,"A",["T4"]],
+ ["T9","dev",1,2,3,"A",["S1"]],["T10","dev",3,3,6.5,"B",["T8","T5","T9","E2"]],
+ ["E1","ext",1,10,30,"X",[]],["E2","ext",5,8,15,"M",[]]
+];
+const I={};const ORDER=[];
+RAW.forEach(([id,type,bc,ml,wc,owner,pre])=>{const e=(bc+4*ml+wc)/6,s=(wc-bc)/6,conv=type!=="ext";
+ I[id]={id,type,bc,ml,wc,owner,pre,e,s,ec:conv?e/FF:e,sc:conv?s/FF:s};I[id].v=I[id].sc**2;ORDER.push(id);});
+const FP_ORDER=["S1","T1","E1","E2","T9","T2","T3","T4","T6","T7","T8","T5","T10"];
+FP_ORDER.forEach(id=>{const it=I[id];let st=0,det=null;it.pre.forEach(p=>{if(I[p].fin>st){st=I[p].fin;det=p;}});it.start=st;it.det=det;it.fin=st+it.ec;});
+const CP=["T1","T2","T3","T4","T8","T10"];
+const EP=CP.reduce((a,k)=>a+I[k].ec,0), VP=CP.reduce((a,k)=>a+I[k].v,0), SP=Math.sqrt(VP);
+const TYPE_FA={dev:"توسعه",spike:"Spike",ext:"بیرونی"};
+const pill=t=>`<span class="pill ${t}">${TYPE_FA[t]}</span>`;
+
+/* ---------- bidi: isolate Latin runs inside Persian text ---------- */
+function wrapLatin(root){
+  const skip=n=>{for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType!==1)continue;const t=p.tagName;
+    if(t==="SCRIPT"||t==="STYLE"||t==="svg"||t==="SVG"||t==="CODE"||t==="INPUT"||t==="TEXTAREA"||t==="BUTTON")return true;
+    if(p.namespaceURI===NS)return true;
+    const c=p.classList;if(c&&(c.contains("lt")||c.contains("id")||c.contains("chip")||c.contains("tag")||c.contains("calc-lines")||c.contains("f")||(c.contains("formula")&&!c.contains("rtl"))))return true;}return false;};
+  const re=/[A-Za-z0-9σ√][A-Za-z0-9σ²√]*(?:(?:[.\-](?=[A-Za-z0-9])|[ ](?=[A-Za-z0-9σ√]))[A-Za-z0-9σ²√]+)*/g;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let n;
+  while((n=w.nextNode())){if(/[A-Za-z0-9σ√]/.test(n.nodeValue)&&/[؀-ۿ]/.test(n.parentNode.textContent)&&!skip(n))nodes.push(n);}
+  nodes.forEach(n=>{const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+    while((m=re.exec(s))){if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));const sp=document.createElement("span");sp.className="lt";sp.textContent=m[0];f.appendChild(sp);last=m.index+m[0].length;}
+    if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n);});
+}
+
+/* ---------- generic chart bits ---------- */
+function axis(svg,x0,x1,y,d0,d1,step,opt){opt=opt||{};const sc=(x1-x0)/(d1-d0);const g=S("g",{},svg);
+  S("line",{x1:x0,x2:x1,y1:y,y2:y,stroke:C.ink,"stroke-width":2.2,"stroke-linecap":"round",filter:"url(#rough)"},g);
+  for(let d=Math.ceil(d0/step)*step;d<=d1+1e-9;d+=step){const x=x0+(d-d0)*sc;S("line",{x1:x,x2:x,y1:y,y2:y+7,stroke:C.ink,"stroke-width":1.6},g);S("text",{x,y:y+24,"text-anchor":"middle","font-size":opt.fs||14,fill:C.soft},g,fa(d));}
+  if(opt.label)S("text",{x:x1,y:y+42,"text-anchor":"end","font-size":14,"font-weight":700,fill:C.soft},g,opt.label);
+  return d=>x0+(d-d0)*sc;}
+function bell(svg,X,yBase,height,m,s,d0,d1,attrs){const pts=[];const pk=pdf(m,m,s);for(let i=0;i<=160;i++){const d=d0+(d1-d0)*i/160;pts.push([X(d),yBase-height*pdf(d,m,s)/pk]);}
+  const dd="M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" L");return S("path",Object.assign({d:dd,fill:"none",stroke:C.green,"stroke-width":3,"stroke-linejoin":"round"},attrs||{}),svg);}
+function bellArea(svg,X,yBase,height,m,s,d0,d1,attrs){const pk=pdf(m,m,s);let dd=`M${X(d0)},${yBase}`;for(let i=0;i<=120;i++){const d=d0+(d1-d0)*i/120;dd+=` L${X(d).toFixed(1)},${(yBase-height*pdf(d,m,s)/pk).toFixed(1)}`;}dd+=` L${X(d1)},${yBase} Z`;return S("path",Object.assign({d:dd},attrs||{}),svg);}
+function drawIn(path,ms){if(reduce)return;const L=path.getTotalLength();path.style.strokeDasharray=L;path.style.strokeDashoffset=L;path.getBoundingClientRect();path.style.transition=`stroke-dashoffset ${ms}ms ease`;path.style.strokeDashoffset=0;}
+function flag(svg,x,y,color,label,sub){const g=S("g",{},svg);S("line",{x1:x,x2:x,y1:y,y2:y-62,stroke:C.ink,"stroke-width":2.5},g);
+  S("path",{d:`M${x},${y-62} C ${x+14},${y-70} ${x+24},${y-54} ${x+40},${y-60} L ${x+40},${y-40} C ${x+24},${y-34} ${x+14},${y-50} ${x},${y-42} Z`,fill:color,stroke:C.ink,"stroke-width":2},g);
+  S("text",{x:x+20,y:y-46,"text-anchor":"middle","font-size":13,"font-weight":900,fill:C.ink,direction:"ltr"},g,label);
+  if(sub)S("text",{x:x+3,y:y-74,"text-anchor":"middle","font-size":14,"font-weight":800,fill:C.ink},g,sub);return g;}
+function observeOnce(el,fn){if(!("IntersectionObserver" in window)){fn();return;}const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){o.disconnect();fn();}});},{threshold:.3});o.observe(el);}
+
+/* ---------- HERO ---------- */
+(function(){const svg=$("heroSvg");const X=axis(svg,30,490,250,21,37,2,{label:"روز کاری"});
+  bellArea(svg,X,250,170,EP,SP,21,31.5,{fill:C.sageL,stroke:"none"});
+  bellArea(svg,X,250,170,EP,SP,21,EP,{fill:C.sage,opacity:.55,stroke:"none"});
+  const p=bell(svg,X,250,170,EP,SP,21,37,{filter:"url(#rough)"});
+  const lab=(d,y,c,t1,t2,side)=>{S("line",{x1:X(d),x2:X(d),y1:250,y2:y+16,stroke:C.ink,"stroke-width":2.2,"stroke-dasharray":"5 4"},svg);
+    const w=92,x=side<0?X(d)-w-6:X(d)+6;S("rect",{x,y:y-14,width:w,height:46,rx:10,fill:c,stroke:C.ink,"stroke-width":2.2,filter:"url(#rough)"},svg);
+    S("text",{x:x+w/2,y:y+4,"text-anchor":"middle","font-size":14,"font-weight":900,direction:"ltr"},svg,t1);S("text",{x:x+w/2,y:y+24,"text-anchor":"middle","font-size":13.5,"font-weight":800},svg,t2);
+    S("circle",{cx:X(d),cy:250,r:5,fill:C.ink},svg);};
+  lab(EP,26,C.yellow,"P50","حدود ۲۹ روز",-1);lab(31.5,70,C.orange,"P85","حدود ۳۲ روز",1);
+  S("text",{x:X(26.2),y:236,"text-anchor":"middle","font-size":14,"font-weight":900,fill:C.green},svg,"۵۰٪");
+  drawIn(p,1800);})();
+
+/* ---------- INTRO small svgs ---------- */
+(function(){let svg=$("singleSvg");let X=axis(svg,20,380,70,20,36,2,{fs:12});
+  const x=X(25);S("circle",{cx:x,cy:42,r:13,fill:C.orange,stroke:C.ink,"stroke-width":2.2},svg);S("path",{d:`M${x-8},52 L${x},68 L${x+8},52`,fill:C.orange,stroke:C.ink,"stroke-width":2},svg);
+  S("text",{x:x+22,y:38,"font-size":15,"font-weight":900,fill:C.ink,"text-anchor":"start"},svg,"۲۵ روز");
+  S("text",{x:X(31),y:44,"font-size":34,"font-weight":900,fill:C.faint,"text-anchor":"middle"},svg,"؟");
+  svg=$("rangeSvg");X=axis(svg,20,380,95,20,36,2,{fs:12});
+  bellArea(svg,X,95,72,EP,SP,20,31.5,{fill:C.sageL});bell(svg,X,95,72,EP,SP,20,36,{"stroke-width":2.5});
+  [[EP,C.yellow,"P50"],[31.5,C.orange,"P85"]].forEach(([d,c,l])=>{S("line",{x1:X(d),x2:X(d),y1:95,y2:18,stroke:C.ink,"stroke-width":2,"stroke-dasharray":"4 3"},svg);S("rect",{x:X(d)-20,y:4,width:40,height:20,rx:6,fill:c,stroke:C.ink,"stroke-width":1.8},svg);S("text",{x:X(d),y:19,"text-anchor":"middle","font-size":12,"font-weight":900,direction:"ltr"},svg,l);});
+})();
+
+/* ---------- ROADMAP ---------- */
+const STEP_T=["شناخت مسئله و معیار موفقیت","پرسش‌ها و مفروضات","طراحی و شکستن کار","فهرست وارسی","تخمین سه‌نقطه‌ای","وابستگی‌ها و تقسیم کار","میانگین و انحراف معیار","مسیر بحرانی و اطمینان","گزارش تخمین","بازنگری و واسنجی"];
+(function(){const svg=$("roadmapSvg");
+  const pts=[[880,110],[700,110],[520,110],[340,110],[160,110],[160,300],[340,300],[520,300],[700,300],[880,300]];
+  const d="M985,110 L160,110 C 30,110 30,300 160,300 L 985,300";
+  S("path",{d,fill:"none",stroke:C.sage,"stroke-width":34,"stroke-linecap":"round",filter:"url(#rough2)",opacity:.75},svg);
+  const mid=S("path",{d,fill:"none",stroke:C.yellow,"stroke-width":4,"stroke-dasharray":"16 14","stroke-linecap":"round"},svg);
+  S("text",{x:985,y:72,"text-anchor":"end","font-size":16,"font-weight":900,fill:C.green},svg,"شروع");
+  const fin=S("g",{transform:"translate(958,240)"},svg);S("use",{href:"#i-star",width:40,height:40,style:"color:"+C.yellow},fin);
+  pts.forEach(([x,y],i)=>{const a=S("a",{href:"#step-"+(i+1),class:"node"},svg);
+    const c=S("circle",{cx:x,cy:y,r:34,fill:i<6?C.yellowL:C.sage,stroke:C.ink,"stroke-width":3,filter:"url(#rough)"},a);
+    S("text",{x,y:y+11,"text-anchor":"middle","font-size":30,"font-weight":900,fill:C.ink},a,fa(i+1));
+    const words=STEP_T[i].split(" ");let l1=[],l2=[];words.forEach(w=>{(l1.join(" ").length<13&&!l2.length?l1:l2).push(w);});
+    S("text",{x,y:y+60,"text-anchor":"middle","font-size":16,"font-weight":800,fill:C.ink},a,l1.join(" "));
+    if(l2.length)S("text",{x,y:y+80,"text-anchor":"middle","font-size":16,"font-weight":800,fill:C.ink},a,l2.join(" "));
+    if(!reduce){a.style.opacity=0;a.style.transition=`opacity .5s ease ${0.15*i}s`;}});
+  observeOnce(svg,()=>{svg.querySelectorAll(".node").forEach(n=>n.style.opacity=1);});
+  const list=$("roadList");const ol=H("ol",{class:"steps"},list);STEP_T.forEach((t,i)=>H("li",{},ol,`<a href="#step-${i+1}">${t}</a>`));
+})();
+
+/* ---------- WAREHOUSE ---------- */
+(function(){const svg=$("whSvg");const AX=[110,210,310,410,510],TOP=32,BOT=322,START={x:560,y:BOT};
+  const OC=[C.green2,C.yellow,C.orange,"#7C6FA8"];const ON=["اردر ۱ (اولویت‌دار)","اردر ۲","اردر ۳","اردر ۴"];
+  const ORD=[[[1,120],[3,220],[4,90]],[[0,170],[2,262],[4,240]],[[1,250],[2,100],[3,150]],[[0,80],[2,190],[3,282]]];
+  const g0=S("g",{},svg);
+  for(let k=0;k<6;k++){const x=40+100*k;S("rect",{x,y:58,width:40,height:244,rx:4,fill:"#E3D2AA",stroke:C.ink,"stroke-width":2.2,filter:"url(#rough)"},g0);
+    for(let j=1;j<6;j++)S("line",{x1:x,x2:x+40,y1:58+j*40.7,y2:58+j*40.7,stroke:C.ink,"stroke-width":1.2,opacity:.5},g0);}
+  S("rect",{x:470,y:348,width:150,height:44,rx:8,fill:C.sageL,stroke:C.ink,"stroke-width":2.2},g0);
+  S("text",{x:545,y:376,"text-anchor":"middle","font-size":14,"font-weight":800},g0,"ایستگاه بسته‌بندی");
+  S("text",{x:20,y:22,"font-size":13,fill:C.soft,"font-weight":700},g0,"راهروهای انبار");
+  const itemEls=[];ORD.forEach((o,k)=>o.forEach(([a,y],j)=>{const side=(j%2?1:-1);const x=AX[a]+side*28;const r=S("rect",{x:x-8,y:y-8,width:16,height:16,rx:3,fill:OC[k],stroke:C.ink,"stroke-width":1.8},svg);itemEls.push({k,a,y,el:r});}));
+  const trol=S("g",{transform:"translate(28,346)"},svg);S("text",{x:0,y:-4,"font-size":13,"font-weight":800,fill:C.ink},trol,"ترولی");
+  const slots=[0,1,2,3].map(i=>{S("rect",{x:(3-i)*44,y:4,width:40,height:30,rx:5,fill:C.cream,stroke:C.ink,"stroke-width":2},trol);return S("text",{x:(3-i)*44+20,y:25,"text-anchor":"middle","font-size":14,"font-weight":900},trol,"");});
+  S("circle",{cx:20,cy:42,r:5,fill:C.ink},trol);S("circle",{cx:152,cy:42,r:5,fill:C.ink},trol);
+  function leg(p,q){if(p.x===q.x)return[[q.x,q.y]];const c=(Math.abs(p.y-TOP)+Math.abs(q.y-TOP)<Math.abs(p.y-BOT)+Math.abs(q.y-BOT))?TOP:BOT;return[[p.x,c],[q.x,c],[q.x,q.y]];}
+  function tour(items){let cur={...START};const pts=[[cur.x,cur.y]];const stops=[];const byA={};items.forEach(it=>(byA[it.a]=byA[it.a]||[]).push(it));
+    Object.keys(byA).map(Number).sort((a,b)=>b-a).forEach(a=>{const arr=byA[a];const up=cur.y>200;arr.sort((p,q)=>up?q.y-p.y:p.y-q.y);
+      arr.forEach(it=>{const q={x:AX[a],y:it.y};leg(cur,q).forEach(p=>pts.push(p));stops.push({it,idx:pts.length-1});cur=q;});});
+    const back=cur.y<200?[[cur.x,TOP],[START.x+40,TOP],[START.x+40,BOT],[START.x,BOT]]:[[cur.x,BOT],[START.x,BOT]];back.forEach(p=>pts.push(p));return{pts,stops};}
+  function build(mode){let pts=[],stops=[];const groups=mode==="old"?[0,1,2,3].map(k=>itemEls.filter(i=>i.k===k)):[itemEls];
+    groups.forEach(gr=>{const t=tour(gr);const off=pts.length;t.pts.forEach(p=>pts.push(p));t.stops.forEach(s=>stops.push({it:s.it,idx:s.idx+off}));});
+    let L=0;const cum=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(L);}
+    stops.forEach(s=>s.len=cum[s.idx]);return{pts,stops,L,d:"M"+pts.map(p=>p.join(",")).join(" L")};}
+  const R={old:build("old"),new:build("new")};
+  const path=S("path",{fill:"none",stroke:C.ink,"stroke-width":3,"stroke-linejoin":"round","stroke-dasharray":"7 6",opacity:.8},svg);
+  const picker=S("g",{},svg);S("circle",{r:11,fill:C.yellow,stroke:C.ink,"stroke-width":2.5},picker);S("circle",{r:3,cy:-2,fill:C.ink},picker);
+  const dist=S("text",{x:620,y:22,"text-anchor":"end","font-size":15,"font-weight":800,fill:C.green},svg,"");
+  let mode="old",raf=null;
+  function reset(){cancelAnimationFrame(raf);path.setAttribute("d",R[mode].d);path.style.strokeDasharray="7 6";path.style.strokeDashoffset=0;picker.setAttribute("transform",`translate(${START.x},${START.y})`);
+    itemEls.forEach(i=>i.el.style.opacity=1);slots.forEach(s=>{s.textContent="";s.previousSibling.setAttribute("fill",C.cream);});dist.textContent="طول مسیر: "+fa(Math.round(R[mode].L/10))+" واحد";}
+  function play(){reset();const r=R[mode];const L=r.L;const T=reduce?1:Math.max(3500,L*2.2);const t0=performance.now();const cnt=[0,0,0,0];let si=0;
+    const tmp=S("path",{d:r.d,fill:"none",stroke:"none"},svg);
+    function fr(now){const f=Math.min(1,(now-t0)/T);const l=f*L;const p=tmp.getPointAtLength(l);picker.setAttribute("transform",`translate(${p.x},${p.y})`);
+      path.style.strokeDasharray=`${l} ${L}`;
+      while(si<r.stops.length&&r.stops[si].len<=l+0.5){const it=r.stops[si].it;it.el.style.opacity=.2;cnt[it.k]++;const slot=mode==="old"?0:it.k;slots[slot].textContent=fa(mode==="old"?cnt[it.k]:cnt[it.k]);slots[slot].previousSibling.setAttribute("fill",OC[it.k]);si++;
+        if(mode==="old"&&cnt[it.k]===3){setTimeout(((k)=>()=>{})(it.k),0);}}
+      dist.textContent="طول مسیر: "+fa(Math.round(l/10))+" واحد";
+      if(f<1)raf=requestAnimationFrame(fr);else tmp.remove();}
+    raf=requestAnimationFrame(fr);}
+  document.querySelectorAll("#whMode button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#whMode button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.m;reset();});
+  $("whPlay").onclick=play;reset();
+  const lg=$("whLegend");ON.forEach((n,k)=>H("span",{},lg,`<i style="background:${OC[k]}"></i>${n}`));
+  H("span",{},lg,`طول مسیر روش فعلی ${fa(Math.round(R.old.L/10))} واحد و روش جدید ${fa(Math.round(R.new.L/10))} واحد است.`);
+})();
+
+/* ---------- STEP 1 svg ---------- */
+(function(){const svg=$("s1Svg");const Q=[["چه چیزی","خواسته شده است؟",340,C.yellowL],["برای رسیدن","به کدام هدف؟",210,C.sageL],["با کدام عدد","سنجیده می‌شود؟",80,C.orangeL]];
+  Q.forEach(([a,b,x,c],i)=>{S("ellipse",{cx:x,cy:62,rx:66,ry:44,fill:c,stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},svg);
+    S("text",{x,y:58,"text-anchor":"middle","font-size":14.5,"font-weight":800},svg,a);S("text",{x,y:80,"text-anchor":"middle","font-size":14.5,"font-weight":800},svg,b);
+    S("path",{d:`M${x},${108} Q ${x+(210-x)*.3},${160} ${210+(x-210)*.25},${190}`,fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)",filter:"url(#rough)"},svg);});
+  S("use",{href:"#i-target",x:170,y:192,width:80,height:80},svg);
+  S("text",{x:258,y:238,"font-size":17,"font-weight":900,fill:C.green,"text-anchor":"start"},svg,"معیار موفقیت");
+})();
+(function(){const svg=$("metricSvg");const rows=[["میانگین زمان پیاده‌روی هر اردر",.85,.5,"کاهش"],["اردرهای پیک‌شده در هر ساعت",.45,.8,"افزایش"]];
+  rows.forEach(([t,b,a,dir],i)=>{const y=i*84;S("text",{x:350,y:y+18,"text-anchor":"end","font-size":14.5,"font-weight":800},svg,t);
+    S("rect",{x:350-230*b,y:y+28,width:230*b,height:18,rx:5,fill:C.paper,stroke:C.ink,"stroke-width":2},svg);
+    S("rect",{x:350-230*a,y:y+52,width:230*a,height:18,rx:5,fill:i?C.sage:C.yellow,stroke:C.ink,"stroke-width":2},svg);
+    S("text",{x:350-230*b-8,y:y+42,"text-anchor":"end","font-size":12,fill:C.soft},svg,"پیش از تغییر");
+    S("text",{x:350-230*a-8,y:y+66,"text-anchor":"end","font-size":12,"font-weight":800,fill:C.green},svg,"پس از تغییر ("+dir+")");});
+})();
+
+/* ---------- STEP 2 ---------- */
+(function(){const svg=$("s2Svg");
+  S("rect",{x:140,y:10,width:140,height:50,rx:22,fill:C.yellowL,stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},svg);S("text",{x:210,y:42,"text-anchor":"middle","font-size":16,"font-weight":900},svg,"پرسش باز");
+  S("path",{d:"M240,60 C 300,80 320,95 320,118",fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)"},svg);
+  S("path",{d:"M180,60 C 120,80 100,95 100,118",fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)"},svg);
+  S("rect",{x:240,y:122,width:165,height:74,rx:10,fill:C.sageL,stroke:C.ink,"stroke-width":2.2},svg);
+  S("text",{x:322,y:150,"text-anchor":"middle","font-size":14.5,"font-weight":800},svg,"پاسخ پیدا می‌شود");
+  S("text",{x:322,y:176,"text-anchor":"middle","font-size":12.5,fill:C.soft},svg,"از مدیر محصول یا تیم دیگر");
+  S("rect",{x:15,y:122,width:170,height:74,rx:10,fill:C.orangeL,stroke:C.ink,"stroke-width":2.2},svg);
+  S("text",{x:100,y:150,"text-anchor":"middle","font-size":14.5,"font-weight":800},svg,"پاسخ در دسترس نیست");
+  S("text",{x:100,y:176,"text-anchor":"middle","font-size":12.5,fill:C.soft},svg,"فرض شماره‌دار می‌نویسیم");
+  const st=S("g",{transform:"translate(62,214) rotate(-4)"},svg);S("rect",{width:76,height:60,fill:C.yellowL,stroke:C.ink,"stroke-width":2},st);S("text",{x:38,y:38,"text-anchor":"middle","font-size":20,"font-weight":900,direction:"ltr"},st,"A1");
+  S("path",{d:"M100,196 L100,212",stroke:C.ink,"stroke-width":2,"marker-end":"url(#arr)"},svg);
+  S("path",{d:"M322,196 C 322,240 260,262 236,262",fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)"},svg);
+  S("path",{d:"M150,250 L180,258",fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)"},svg);
+  S("rect",{x:182,y:240,width:58,height:40,rx:8,fill:C.green2,stroke:C.ink,"stroke-width":2},svg);S("text",{x:211,y:266,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#fff"},svg,"ادامه");
+})();
+const NOTES=[
+ ["A1","فاصله‌ی میان لوکیشن‌های انبار را از کجا به دست آوریم؟","تیم X که معمولاً این کار را انجام می‌دهد، یک ماتریس n×n از زمان جابه‌جایی میان هر دو لوکیشن در اختیار ما می‌گذارد. تا رسیدن این ماتریس با مقادیر پیش‌فرض کار می‌کنیم."],
+ ["A2","زمان پیاده‌روی را چه زمانی بهینه کنیم، پیش از اساین یا هنگام اساین؟ برای همه‌ی پیکرها با هم یا برای هر پیکر جداگانه؟","تیم تصمیم گرفت که بهینه‌سازی هنگام اساین و برای هر پیکر جداگانه انجام شود. ابتدا اردری که اولویت بیشتری دارد (زودترین زمان تحویل) انتخاب می‌شود و سپس سه اردری که آیتم‌هایشان کمترین فاصله را با آن دارند. دلیل این تصمیم در مرحله‌ی ۳ آمده است."],
+ ["A3","پیکر هنگام اساین در کجای انبار است؟","نیازی به دانستن آن نیست. فرض می‌کنیم مسیر پیک همیشه از نزدیک‌ترین لوکیشن به ایستگاه بسته‌بندی شروع می‌شود، چون پیکر پس از هر دور به همان‌جا بازمی‌گردد."],
+ ["A4","اگر ماتریس تیم X دیر برسد چه کنیم؟","مختصات لوکیشن‌ها (شماره‌ی راهرو و قفسه) در سیستم موجود است و می‌توان از روی آن فاصله‌ی تقریبی را حساب کرد. این راه جایگزین (Plan B) ماست."],
+ ["A5","رابط کاربری دستگاه hand-held را چه کسی تغییر می‌دهد؟","این کار را تیم موبایل انجام می‌دهد. قرارداد API در جلسه‌ی آغاز پروژه با آن‌ها نهایی می‌شود و از روز اول می‌توانند کارشان را شروع کنند."],
+ ["A6","آموزش پیکرها برای کار با ترولی جدید بر عهده‌ی کیست؟","آموزش پیکرها بر عهده‌ی تیم عملیات است. این کار خارج از وظایف تیم ماست، اما موضوع را به آن‌ها اطلاع می‌دهیم."],
+ ["A7","تیم چند نفر است و ظرفیتش چقدر است؟","تیم دو دولوپر دارد که در این آموزش A و B نامیده می‌شوند. ضریب تمرکز تیم ۰٫۷ است و از داده‌های اسپرینت‌های گذشته اندازه گرفته شده است."]];
+(function(){const g=$("notesGrid");NOTES.forEach(([id,q,a])=>{const d=H("div",{class:"sticky",tabindex:"0",role:"button"},g,
+  `<div class="inner"><div class="face front"><span class="tag">${id}</span><span class="kind">پرسش باز</span><div>${q}</div><span class="turn">برای دیدن پاسخ کلیک کنید</span></div><div class="face back"><span class="tag">${id}</span><span class="kind">فرض یا تصمیم تیم</span><div>${a}</div></div></div>`);
+  const t=()=>d.classList.toggle("flip");d.onclick=t;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t();}};});})();
+
+/* ---------- STEP 3: options & design ---------- */
+(function(){const svg=$("optSvg");const P=[[40,40],[150,60],[90,120],[230,50],[200,150],[60,170],[250,190],[140,200]];// order i+1
+  const titles=[["گزینه‌ی اول","بهینه‌سازی پیش از اساین"],["گزینه‌ی دوم","دسته‌های چهارتایی به ترتیب صف"],["گزینه‌ی سوم","اولویت‌دار همراه با سه اردر نزدیک"]];
+  const groups=[[[0,3,6,5],[1,4,7,2]],[[0,3,2]],[[0,2,1,5]]];
+  titles.forEach(([a,b],k)=>{const ox=660-k*320,oy=58;const g=S("g",{transform:`translate(${ox},${oy})`},svg);
+    S("rect",{x:-10,y:-50,width:300,height:338,rx:16,fill:k===2?C.sageL:C.cream,stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},g);
+    S("text",{x:280,y:-22,"text-anchor":"end","font-size":16,"font-weight":900,fill:C.green},g,a);
+    S("text",{x:280,y:0,"text-anchor":"end","font-size":13.5,"font-weight":700},g,b);
+    const gg=S("g",{transform:"translate(0,22)"},g);
+    const gOf=i=>k===0?(groups[0][0].includes(i)?C.yellowL:C.orangeL):null;
+    if(k===1){const gr=groups[1][0];S("path",{d:`M${gr.map(i=>P[i].join(",")).join(" L")} Z`,fill:C.yellowL,opacity:.7,stroke:C.ink,"stroke-width":1.6,"stroke-dasharray":"5 4"},gg);}
+    if(k===2){S("circle",{cx:92,cy:102,r:84,fill:C.yellowL,opacity:.7,stroke:C.ink,"stroke-width":1.6,"stroke-dasharray":"5 4"},gg);}
+    P.forEach(([x,y],i)=>{S("circle",{cx:x,cy:y,r:i===0?15:12,fill:i===0?C.green2:(gOf(i)||C.card),stroke:C.ink,"stroke-width":i===0?3:2},gg);S("text",{x,y:y+5,"text-anchor":"middle","font-size":13,"font-weight":900,fill:i===0?"#fff":C.ink},gg,fa(i+1));});
+    const badge=S("g",{transform:"translate(262,262)"},g);
+    if(k<2){S("circle",{r:16,fill:C.red,stroke:C.ink,"stroke-width":2},badge);S("path",{d:"M-6,-6 L6,6 M6,-6 L-6,6",stroke:"#fff","stroke-width":3.2,"stroke-linecap":"round"},badge);
+      S("text",{x:-26,y:6,"text-anchor":"end","font-size":13,"font-weight":800,fill:C.red},badge,k===0?"ترتیب صف به هم می‌ریزد":"اردرهای دسته دور از هم‌اند");}
+    else{S("circle",{r:16,fill:C.green2,stroke:C.ink,"stroke-width":2},badge);S("path",{d:"M-7,0 L-2,6 L8,-6",fill:"none",stroke:"#fff","stroke-width":3.2,"stroke-linecap":"round"},badge);
+      S("text",{x:-26,y:6,"text-anchor":"end","font-size":13,"font-weight":800,fill:C.green},badge,"انتخاب تیم");}
+  });})();
+(function(){const svg=$("designSvg");
+  const box=(x,y,w,h,fill,t1,t2,id)=>{S("rect",{x,y,width:w,height:h,rx:10,fill,stroke:C.ink,"stroke-width":2.3,filter:"url(#rough)"},svg);S("text",{x:x+w/2,y:y+(t2?h/2-3:h/2+5),"text-anchor":"middle","font-size":14,"font-weight":800},svg,t1);if(t2)S("text",{x:x+w/2,y:y+h/2+16,"text-anchor":"middle","font-size":12,fill:C.soft},svg,t2);if(id){S("rect",{x:x+w-22,y:y-11,width:34,height:20,rx:6,fill:C.yellow,stroke:C.ink,"stroke-width":1.6},svg);S("text",{x:x+w-5,y:y+4,"text-anchor":"middle","font-size":12,"font-weight":900,direction:"ltr"},svg,id);}};
+  const ar=(d)=>S("path",{d,fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)"},svg);
+  box(270,14,150,46,C.orangeL,"اردر جدید");
+  box(250,96,180,56,C.yellowL,"اسکریپت اتمی","ساخت و به‌روزرسانی","T3");ar("M345,60 L345,92");
+  box(20,14,170,46,C.sageL,"ماتریس فاصله‌ها","","T1");box(20,96,170,56,C.sageL,"الگوریتم TSP","زمان پیاده‌روی بهینه","T2");ar("M105,60 L105,92");ar("M190,124 L246,124");
+  // hash map
+  S("rect",{x:40,y:182,width:380,height:110,rx:12,fill:C.card,stroke:C.ink,"stroke-width":2.3,"stroke-dasharray":"6 4"},svg);
+  S("text",{x:410,y:202,"text-anchor":"end","font-size":13,"font-weight":800,fill:C.green},svg,"ساختار hash map");
+  [[1,[4,2,7]],[2,[1,5,3]],[4,[1,7,6]]].forEach(([k,arr],r)=>{const y=222+r*24;S("circle",{cx:390,cy:y,r:10,fill:C.green2,stroke:C.ink,"stroke-width":1.8},svg);S("text",{x:390,y:y+4,"text-anchor":"middle","font-size":11,"font-weight":900,fill:"#fff"},svg,fa(k));
+    S("path",{d:`M376,${y} L350,${y}`,stroke:C.ink,"stroke-width":1.6,"marker-end":"url(#arr)"},svg);
+    arr.forEach((o,j)=>{const x=330-j*54;S("rect",{x:x-22,y:y-10,width:44,height:20,rx:6,fill:j===0?C.yellowL:C.cream,stroke:C.ink,"stroke-width":1.5},svg);S("text",{x,y:y+5,"text-anchor":"middle","font-size":11.5,"font-weight":800},svg,"اردر "+fa(o));});
+    S("text",{x:150,y:y+5,"text-anchor":"end","font-size":11,fill:C.faint},svg,r===0?"مرتب بر اساس فاصله":"");});
+  ar("M340,152 L340,178");
+  box(250,316,180,56,C.yellowL,"اسکریپت اتمی","برداشتن چهار اردر","T4");ar("M300,292 L300,312");
+  // trolley
+  const tg=S("g",{transform:"translate(30,322)"},svg);[0,1,2,3].forEach(i=>{S("rect",{x:(3-i)*42,y:0,width:38,height:30,rx:5,fill:i===0?C.green2:C.yellowL,stroke:C.ink,"stroke-width":2},tg);S("text",{x:(3-i)*42+19,y:20,"text-anchor":"middle","font-size":12,"font-weight":900,fill:i===0?"#fff":C.ink},tg,fa([1,4,2,7][i]));});
+  S("circle",{cx:14,cy:40,r:5,fill:C.ink},tg);S("circle",{cx:150,cy:40,r:5,fill:C.ink},tg);S("text",{x:84,y:62,"text-anchor":"middle","font-size":12.5,"font-weight":800},tg,"ترولی پیکر");
+  ar("M248,344 L208,340");
+})();
+
+/* ---------- STEP 4: checklist ---------- */
+const CK=[["منطق اصلی","آیا همه‌ی بخش‌های منطق اصلی راه‌حل به آیتم کاری تبدیل شده‌اند؟","T1 تا T4 و آیتم جدید T6","پیشنهاد لوکیشن بعدی پیک به پیکر از قلم افتاده بود. تا امروز پیکر خودش ترتیب برداشتن آیتم‌ها را تعیین می‌کرد، اما از این پس سیستم باید مسیر را به او بگوید.",["T6"]],
+ ["داده","داده از کجا می‌آید و کجا ذخیره می‌شود؟ آیا به انتقال داده (مایگریشن) یا بارگذاری اولیه نیاز است؟","T1، T5 و E1","کار جاافتاده‌ای پیدا نشد.",[]],
+ ["کلاینت‌ها و مصرف‌کننده‌ها","کدام اپلیکیشن، صفحه یا سرویس دیگری باید تغییر کند تا این قابلیت به دست کاربر برسد؟","آیتم‌های جدید T6، E2 و T7","رابط API دستگاه hand-held باید چند اردر و خانه‌ی ترولی هر اردر را بفرستد (T6). رابط کاربری دستگاه hand-held باید تغییر کند (E2، تیم موبایل). ایستگاه بسته‌بندی هم باید بداند هر خانه‌ی ترولی به کدام اردر تعلق دارد (T7).",["E2","T7"]],
+ ["مسیرهای استثنا و خطا","اگر رویدادی طبق برنامه پیش نرود، مثلاً درخواستی لغو شود یا داده ناقص باشد، سیستم چه رفتاری دارد؟","آیتم جدید T8","ممکن است کالا سر جایش نباشد، اردر در میانه‌ی پیک لغو شود یا پیکر پیک را نیمه‌کاره رها کند. در همه‌ی این حالت‌ها اردرها باید به صف و ساختار داده بازگردند.",["T8"]],
+ ["کارایی و مقیاس‌پذیری","آیا راه‌حل با حجم واقعی داده و درخواست‌ها درست کار می‌کند؟","آیتم جدید S1","اندازه‌ی مجموعه‌های sorted set با توان دوم تعداد اردرها رشد می‌کند و پایگاه داده در طول اجرای هر اسکریپت اتمی به درخواست دیگری پاسخ نمی‌دهد. باید بررسی شود که این طرح با حجم واقعی اردرها کار می‌کند یا نه.",["S1"]],
+ ["اندازه‌گیری موفقیت","آیا مقدار معیار موفقیت پیش از تغییر را داریم؟ مقدار پس از تغییر را از کجا خواهیم خواند؟","آیتم جدید T9","بدون داشتن مقدار زمان پیاده‌روی پیش از تغییر، نمی‌توان نشان داد که این مقدار کم شده است.",["T9"]],
+ ["انتشار","آیا به Feature flag، انتشار تدریجی یا امکان بازگشت (Rollback) نیاز داریم؟","T10","کار جاافتاده‌ای پیدا نشد.",[]],
+ ["تیم‌های دیگر","ما به کدام تیم‌ها وابسته‌ایم و کدام تیم‌ها به ما وابسته‌اند؟","E1 و E2","کار جاافتاده‌ای پیدا نشد.",[]],
+ ["مستندسازی، آموزش و تحویل","آیا کاربران به آموزش نیاز دارند؟ آیا تیم پشتیبانی یا آن‌کال باید از تغییر باخبر شود؟","لازم نیست","آموزش پیکرها بر عهده‌ی تیم عملیات است (فرض A6) و به آن‌ها اطلاع داده شده است. مستندات فنی جزئی از تعریف کار تمام‌شده‌ی آیتم T10 است.",[]]];
+(function(){const tb=$("ckTable");CK.forEach((r,i)=>H("tr",{},tb,`<td class="num">${fa(i+1)}</td><td><b>${r[0]}</b></td><td>${r[1]}</td>`));
+  const rows=$("ckRows");const chips=$("ckChips");const cnt=$("ckCount");let n=7;
+  const typeOf=id=>I[id].type;
+  ["T1","T2","T3","T4","T5","T10","E1"].forEach(id=>H("span",{class:"chip "+typeOf(id)},chips,id));
+  const els=CK.map((r,i)=>H("div",{class:"ck-row"},rows,`<div class="box"><svg><use href="#i-check"/></svg></div><div><div class="ttl">${fa(i+1)}. ${r[0]}</div><div class="res"><span class="pill" style="margin:4px 0">${r[2]==="لازم نیست"?"پوشش لازم نیست":"پوشش با "+r[2]}</span><div>${r[3]}</div></div></div>`));
+  let k=0,busy=false;
+  function stepOne(){if(k>=CK.length)return;const el=els[k],r=CK[k];els.forEach(e=>e.classList.remove("active"));el.classList.add("active","done");if(r[4].length)el.classList.add("found");
+    r[4].forEach(id=>{H("span",{class:"chip new "+typeOf(id)},chips,id);n++;});cnt.textContent=fa(n);k++;}
+  $("ckRun").onclick=()=>{if(busy)return;if(k>=CK.length){k=0;n=7;cnt.textContent=fa(7);chips.querySelectorAll(".new").forEach(c=>c.remove());els.forEach(e=>e.classList.remove("done","found","active"));}
+    busy=true;$("ckRun").setAttribute("disabled","");const tick=()=>{stepOne();if(k<CK.length)setTimeout(tick,reduce?0:1100);else{busy=false;$("ckRun").removeAttribute("disabled");$("ckRun").textContent="اجرای دوباره‌ی مرور";els.forEach(e=>e.classList.remove("active"));}};tick();};
+  $("ckAll").onclick=()=>{if(busy)return;while(k<CK.length)stepOne();els.forEach(e=>e.classList.remove("active"));};
+})();
+
+/* ---------- STEP 5 ---------- */
+(function(){const svg=$("groupSvg");const M=[["عضو ۱",[2,3,5]],["عضو ۲",[2,3,6]],["عضو ۳",[1,2,12]]];const cards=[];
+  M.forEach(([n,v],i)=>{const x=300-i*140;const g=S("g",{transform:`translate(${x},20)`},svg);
+    S("circle",{cx:60,cy:24,r:20,fill:[C.sageL,C.yellowL,C.orangeL][i],stroke:C.ink,"stroke-width":2.2},g);S("path",{d:"M30,70 C30,44 90,44 90,70",fill:[C.sageL,C.yellowL,C.orangeL][i],stroke:C.ink,"stroke-width":2.2},g);
+    S("text",{x:60,y:92,"text-anchor":"middle","font-size":14,"font-weight":800},g,n);
+    const back=S("rect",{x:8,y:104,width:104,height:86,rx:10,fill:"url(#hatch)",stroke:C.ink,"stroke-width":2.2},g);
+    const front=S("g",{opacity:0},g);S("rect",{x:8,y:104,width:104,height:86,rx:10,fill:C.card,stroke:i===2?C.red:C.ink,"stroke-width":i===2?3.5:2.2},front);
+    ["BC","ML","WC"].forEach((l,j)=>{S("text",{x:100,y:128+j*24,"text-anchor":"end","font-size":13,"font-weight":800,fill:C.soft,direction:"ltr"},front,l);S("text",{x:22,y:128+j*24,"text-anchor":"start","font-size":16,"font-weight":900,fill:(i===2&&j===2)?C.red:C.ink},front,fa(v[j]));});
+    cards.push({back,front});});
+  const bubble=S("g",{opacity:0},svg);S("path",{d:"M30,214 h300 a12 12 0 0 1 12 12 v52 a12 12 0 0 1 -12 12 h-230 l-26 22 l4 -22 h-48 a12 12 0 0 1 -12 -12 v-52 a12 12 0 0 1 12 -12z",fill:C.yellowL,stroke:C.ink,"stroke-width":2.2},bubble);
+  S("text",{x:186,y:245,"text-anchor":"middle","font-size":14,"font-weight":800},bubble,"عدد بدبینانه‌ی عضو ۳ بسیار بزرگ‌تر است.");
+  S("text",{x:186,y:270,"text-anchor":"middle","font-size":14,"font-weight":800,fill:C.green},bubble,"گفت‌وگو درباره‌ی این اختلاف آغاز می‌شود.");
+  S("text",{x:430,y:324,"text-anchor":"end","font-size":11.5,fill:C.faint},svg,"عددهای این شکل نمایشی‌اند.");
+  let open=false;$("groupBtn").onclick=()=>{open=!open;cards.forEach((c,i)=>{c.front.style.transition=`opacity .4s ${i*.25}s`;c.front.setAttribute("opacity",open?1:0);});bubble.style.transition="opacity .5s .9s";bubble.setAttribute("opacity",open?1:0);$("groupBtn").textContent=open?"پنهان کردن عددها":"رو کردن عددهای اعضا";};
+})();
+(function(){/* three-point lab */
+  const svg=$("tpSvg"),r={bc:$("rBC"),ml:$("rML"),wc:$("rWC")},o={bc:$("oBC"),ml:$("oML"),wc:$("oWC")};let type="dev";
+  const pre=$("tpPresets");ORDER.forEach(id=>{const b=H("button",{"data-id":id,class:"t-"+I[id].type},pre,id);b.onclick=()=>load(id);});
+  document.querySelectorAll("#tpType button").forEach(b=>b.onclick=()=>{setType(b.dataset.t);draw();});
+  function setType(t){type=t;document.querySelectorAll("#tpType button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));}
+  function load(id){const it=I[id];r.bc.value=it.bc;r.ml.value=it.ml;r.wc.value=it.wc;setType(it.type);pre.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));draw();}
+  ["bc","ml","wc"].forEach(k=>r[k].addEventListener("input",()=>{let bc=+r.bc.value,ml=+r.ml.value,wc=+r.wc.value;
+    if(k==="bc"){if(bc>ml)ml=bc;if(ml>wc)wc=ml;}if(k==="ml"){if(ml<bc)bc=ml;if(ml>wc)wc=ml;}if(k==="wc"){if(wc<ml)ml=wc;if(ml<bc)bc=ml;}
+    if(type==="spike"){bc=ml=wc=+r[k].value;}
+    r.bc.value=bc;r.ml.value=ml;r.wc.value=wc;pre.querySelectorAll("button").forEach(b=>b.classList.remove("on"));draw();}));
+  function draw(){const bc=+r.bc.value,ml=+r.ml.value,wc=+r.wc.value;o.bc.textContent=fa(bc);o.ml.textContent=fa(ml);o.wc.textContent=fa(wc);
+    const E=(bc+4*ml+wc)/6,s=(wc-bc)/6,conv=type!=="ext";$("oE").textContent=fa(E,2);$("oS").textContent=fa(s,2);
+    $("oEc").textContent=conv?fa(E/FF,2):fa(E,2);$("oSc").textContent=conv?fa(s/FF,2):fa(s,2);
+    svg.innerHTML="";const hi=Math.max(6,Math.ceil(wc*1.15/2)*2);const X=axis(svg,40,860,205,0,hi,hi>16?2:1,{label:type==="ext"?"روز تقویمی":"روز ایده‌آل",fs:13});
+    if(wc>bc){const a=1+4*(ml-bc)/(wc-bc),b=1+4*(wc-ml)/(wc-bc);const f=x=>Math.pow(x,a-1)*Math.pow(1-x,b-1);let mx=0;const pts=[];
+      for(let i=0;i<=200;i++){const u=i/200;const v=f(Math.min(Math.max(u,1e-6),1-1e-6));pts.push([u,v]);if(v>mx)mx=v;}
+      S("rect",{x:X(Math.max(bc,E-s)),y:40,width:X(Math.min(wc,E+s))-X(Math.max(bc,E-s)),height:165,fill:C.yellowL,opacity:.55},svg);
+      let d=`M${X(bc)},205 `+pts.map(([u,v])=>`L${X(bc+u*(wc-bc)).toFixed(1)},${(205-150*v/mx).toFixed(1)}`).join(" ")+` L${X(wc)},205 Z`;
+      S("path",{d,fill:C.sageL,stroke:C.green,"stroke-width":3,"stroke-linejoin":"round"},svg);}
+    else{S("line",{x1:X(bc),x2:X(bc),y1:205,y2:50,stroke:C.green,"stroke-width":6,"stroke-linecap":"round"},svg);}
+    const mk=(d,lab,col,y,dash)=>{S("line",{x1:X(d),x2:X(d),y1:205,y2:y+6,stroke:col,"stroke-width":2.5,"stroke-dasharray":dash||""},svg);S("rect",{x:X(d)-20,y:y-14,width:40,height:20,rx:6,fill:col,stroke:C.ink,"stroke-width":1.6},svg);S("text",{x:X(d),y:y+1,"text-anchor":"middle","font-size":12,"font-weight":900,direction:"ltr",fill:C.ink},svg,lab);};
+    if(wc>bc){mk(bc,"BC",C.sage,30);mk(wc,"WC",C.orange,30);mk(ml,"ML",C.yellow,62);mk(E,"E",C.cream,96,"6 4");
+      S("text",{x:X(E),y:225+0,"text-anchor":"middle","font-size":0},svg,"");}
+    else mk(bc,"BC = ML = WC",C.yellow,30);
+    const rules=$("tpRules");rules.innerHTML="";
+    if(type==="ext"){H("div",{},rules,`<span class="badge na">دو قانون برای وابستگی بیرونی اعمال نمی‌شوند و این آیتم با تاریخ پیگیری و راه جایگزین مدیریت می‌شود.</span>`);}
+    else if(type==="spike"){H("div",{},rules,`<span class="badge na">برای Spike هر سه عدد برابر سقف زمانی است و دو قانون بررسی نمی‌شوند.</span>`);}
+    else{const r1=ml>5,ratio=wc/bc,r2=ratio>4;
+      H("div",{},rules,`<span class="badge ${r1?"bad":"ok"}">قانون ۱: عدد ML برابر ${fa(ml)} است و ${r1?"از ۵ بیشتر است، پس آیتم باید شکسته شود.":"از ۵ بیشتر نیست."}</span>`);
+      H("div",{},rules,`<span class="badge ${r2?"bad":"ok"}">قانون ۲: نسبت WC به BC برابر ${fa(ratio,2)} است و ${r2?"از ۴ بیشتر است، پس آیتم را می‌شکنیم یا پیش از آن Spike می‌گذاریم.":"در محدوده‌ی مجاز است."}</span>`);}
+    wrapLatin(rules);}
+  load("T4");})();
+(function(){const tb=$("estTable");ORDER.forEach(id=>{const it=I[id];let r1,r2,hot=false;
+    if(it.type==="spike"){r1=r2="سقف زمانی است";}else if(it.type==="ext"){r1=r2="اعمال نمی‌شود";}
+    else{r1=it.ml>5?"بله":"خیر";const q=it.wc/it.bc;hot=q>4;r2=hot?`<b class="warn">${fa(q,2)} (بیش از ۴)</b>`:`${fa(q,2)} (مجاز)`;}
+    H("tr",{class:hot?"hot":""},tb,`<td>${idSpan(id)}</td><td>${pill(it.type)}</td><td class="num">${fa(it.bc)}</td><td class="num">${fa(it.ml)}</td><td class="num">${fa(it.wc)}</td><td>${r1}</td><td>${r2}</td>`);});
+  const svg=$("rangesSvg");const X=axis(svg,40,780,440,0,30,2,{label:"روز",fs:13});
+  ORDER.forEach((id,i)=>{const it=I[id];const y=24+i*31;const col=it.type==="ext"?C.orangeL:it.type==="spike"?C.yellowL:C.sageL;
+    S("text",{x:860,y:y+5,"text-anchor":"middle","font-size":14,"font-weight":900,direction:"ltr"},svg,id);
+    S("line",{x1:40,x2:780,y1:y,y2:y,stroke:C.ink,opacity:.08},svg);
+    const w=Math.max(6,X(it.wc)-X(it.bc));S("rect",{x:X(it.bc)-(w===6?3:0),y:y-9,width:w,height:18,rx:9,fill:col,stroke:id==="T4"||id==="E1"?C.red:C.ink,"stroke-width":id==="T4"||id==="E1"?3:1.8},svg);
+    S("circle",{cx:X(it.ml),cy:y,r:5.5,fill:C.ink},svg);
+    if(id==="T4")S("text",{x:X(it.wc)+10,y:y+5,"font-size":13,"font-weight":800,fill:C.red,"text-anchor":"start"},svg,"نسبت ۵٫۳۳");
+    if(id==="E1")S("text",{x:X(18),y:y-14,"font-size":13,"font-weight":800,fill:C.red,"text-anchor":"middle"},svg,"بازه‌ی ۱ تا ۳۰ روز");});})();
+
+/* ---------- STEP 6 ---------- */
+(function(){const svg=$("s6Svg");const node=(x,y,t,c)=>{S("rect",{x:x-30,y:y-20,width:60,height:40,rx:10,fill:c,stroke:C.ink,"stroke-width":2.3,filter:"url(#rough)"},svg);S("text",{x,y:y+6,"text-anchor":"middle","font-size":17,"font-weight":900,direction:"ltr"},svg,t);};
+  S("text",{x:400,y:28,"text-anchor":"end","font-size":15,"font-weight":800,fill:C.green},svg,"کارهای یک نفر پشت سر هم‌اند");
+  node(320,80,"P",C.sageL);node(110,80,"Q",C.sageL);S("path",{d:"M288,80 L144,80",stroke:C.ink,"stroke-width":2.4,"marker-end":"url(#arr)"},svg);
+  S("text",{x:215,y:116,"text-anchor":"middle","font-size":12.5,fill:C.soft},svg,"بدون ارتباط فنی، ولی با یک مسئول");
+  S("line",{x1:20,x2:400,y1:140,y2:140,stroke:C.ink,"stroke-width":1.5,"stroke-dasharray":"4 5",opacity:.5},svg);
+  S("text",{x:400,y:178,"text-anchor":"end","font-size":15,"font-weight":800,fill:C.green},svg,"فقط پیش‌نیاز مستقیم نوشته می‌شود");
+  node(350,250,"A",C.yellowL);node(210,250,"B",C.yellowL);node(70,250,"C",C.yellowL);
+  S("path",{d:"M318,250 L246,250",stroke:C.ink,"stroke-width":2.4,"marker-end":"url(#arr)"},svg);S("path",{d:"M178,250 L106,250",stroke:C.ink,"stroke-width":2.4,"marker-end":"url(#arr)"},svg);
+  S("path",{d:"M350,228 C 330,190 90,190 72,226",fill:"none",stroke:C.red,"stroke-width":2.4,"stroke-dasharray":"6 5","marker-end":"url(#arr)"},svg);
+  const x=S("g",{transform:"translate(210,198)"},svg);S("circle",{r:14,fill:C.card,stroke:C.red,"stroke-width":2.5},x);S("path",{d:"M-6,-6 L6,6 M6,-6 L-6,6",stroke:C.red,"stroke-width":3,"stroke-linecap":"round"},x);
+  S("text",{x:210,y:300,"text-anchor":"middle","font-size":13,fill:C.soft},svg,"پیکان A به C لازم نیست");})();
+(function(){const L=$("lanes");const lane=(name,ids,col)=>{const d=H("div",{style:"display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0"},L);
+    H("span",{class:"pill",style:`background:${col};min-width:92px;text-align:center`},d,name);
+    ids.forEach((id,i)=>{H("span",{class:"chip "+I[id].type},d,id);if(i<ids.length-1)H("span",{style:"font-weight:900;color:var(--green)"},d,"⟵");});};
+  lane("دولوپر A",["S1","T9","T3","T4","T8"],C.sageL);lane("دولوپر B",["T1","T2","T6","T7","T5","T10"],C.yellowL);})();
+(function(){const svg=$("dagSvg");const cx=[920,760,600,440,280,110];
+  const POS={S1:[0,70],T9:[1,70],T3:[2,70],T4:[3,70],T8:[4,70],T10:[5,190],T1:[0,190],T2:[1,190],T6:[2,285],T7:[3,285],T5:[4,285],E1:[0,355],E2:[0,412]};
+  const P=id=>[cx[POS[id][0]],POS[id][1]];const W=92,Hh=42;const edges=[];
+  ORDER.forEach(id=>I[id].pre.forEach(p=>edges.push([p,id])));
+  const eg=S("g",{},svg),ng=S("g",{},svg);const eEls=[];
+  edges.forEach(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b);let d;
+    if(a==="T9"&&b==="T10")d=`M${x1},${y1-Hh/2} C ${x1},8 ${x2},8 ${x2},${y2-Hh/2-4}`;
+    else if(a==="E1")d=`M${x1-W/2},${y1} C ${560},${y1} ${x2},${y1} ${x2},${y2+Hh/2+4}`;
+    else if(a==="E2")d=`M${x1-W/2},${y1} C ${400},${y1} ${x2},${y1} ${x2},${y2+Hh/2+4}`;
+    else d=`M${x1-W/2},${y1} C ${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2+W/2+4},${y2}`;
+    eEls.push({a,b,el:S("path",{d,fill:"none",stroke:C.ink,"stroke-width":2.2,"marker-end":"url(#arr)",opacity:.75},eg)});});
+  const nEls={};ORDER.forEach(id=>{const [x,y]=P(id);const it=I[id];const col=it.type==="ext"?C.orangeL:it.owner==="A"?C.sageL:C.yellowL;
+    const g=S("g",{style:"cursor:pointer"},ng);S("rect",{x:x-W/2,y:y-Hh/2,width:W,height:Hh,rx:12,fill:col,stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},g);
+    S("text",{x,y:y+7,"text-anchor":"middle","font-size":19,"font-weight":900,direction:"ltr"},g,id);nEls[id]=g;
+    g.addEventListener("mouseenter",()=>hl(id));g.addEventListener("mouseleave",()=>hl(null));g.addEventListener("click",()=>hl(id));});
+  function hl(id){eEls.forEach(e=>{const on=id&&(e.a===id||e.b===id);e.el.setAttribute("opacity",!id?.75:on?1:.12);e.el.setAttribute("stroke",!on?C.ink:e.b===id?C.green:C.orange);e.el.setAttribute("stroke-width",on?3.5:2.2);e.el.setAttribute("marker-end",!on?"url(#arr)":e.b===id?"url(#arrG)":"url(#arrO)");});
+    ORDER.forEach(k=>{const rel=!id||k===id||I[id].pre.includes(k)||I[k].pre.includes(id);nEls[k].setAttribute("opacity",rel?1:.3);});}
+  S("text",{x:990,y:22,"text-anchor":"end","font-size":13,fill:C.soft},svg,"پیکان سبز: پیش‌نیاز   ·   پیکان نارنجی: آیتم وابسته");})();
+
+/* ---------- STEP 7 ---------- */
+(function(){const svg=$("weightsSvg");const cols=[C.sage,C.yellow,C.yellow,C.yellow,C.yellow,C.orange],labs=["BC","ML","ML","ML","ML","WC"];
+  labs.forEach((l,i)=>{const x=370-i*62;S("rect",{x,y:24,width:54,height:54,rx:8,fill:cols[i],stroke:C.ink,"stroke-width":2.3,filter:"url(#rough)"},svg);S("text",{x:x+27,y:57,"text-anchor":"middle","font-size":15,"font-weight":900,direction:"ltr"},svg,l);});
+  S("text",{x:424,y:104,"text-anchor":"end","font-size":14,"font-weight":800},svg,"جمع وزن‌ها برابر ۶ است، پس حاصل بر ۶ تقسیم می‌شود.");
+  const X=d=>40+d*60;const yb=290;let dd=`M${X(0)},${yb}`;for(let i=0;i<=120;i++){const u=i/120;const v=Math.pow(Math.max(u,1e-6),2)*Math.pow(Math.max(1-u,1e-6),2.4);dd+=` L${X(u*6).toFixed(1)},${(yb-120*v/0.0353).toFixed(1)}`;}
+  S("path",{d:dd+` L${X(6)},${yb} Z`,fill:C.sageL,stroke:C.green,"stroke-width":2.6},svg);
+  for(let i=0;i<=6;i++){S("line",{x1:X(i),x2:X(i),y1:yb,y2:yb-(i%6===0?120:132),stroke:C.ink,"stroke-width":1.4,"stroke-dasharray":"3 4",opacity:.6},svg);if(i<6)S("text",{x:X(i)+30,y:yb-140,"text-anchor":"middle","font-size":15,"font-weight":800,fill:C.green},svg,"σ");}
+  S("line",{x1:X(0),x2:X(6),y1:yb,y2:yb,stroke:C.ink,"stroke-width":2.3},svg);
+  S("text",{x:X(0),y:yb+22,"text-anchor":"middle","font-size":14,"font-weight":900,direction:"ltr"},svg,"BC");S("text",{x:X(6),y:yb+22,"text-anchor":"middle","font-size":14,"font-weight":900,direction:"ltr"},svg,"WC");
+  S("text",{x:X(3),y:yb+24,"text-anchor":"middle","font-size":13,fill:C.soft},svg,"شش انحراف معیار");})();
+(function(){const r=$("rFF"),bar=$("daybar").children;function up(){const f=+r.value;$("oFF").textContent=fa(f,2);
+    bar[0].style.flexBasis=(f*100)+"%";const rest=(1-f)*100,parts=[10,8,7,5];parts.forEach((p,i)=>bar[i+1].style.flexBasis=(rest*p/30)+"%");
+    bar[0].textContent="کار پروژه "+pc(f);
+    $("ffOne").textContent=fa(1/f,2)+" روز تقویمی";$("ffT1").textContent=fa(I.T1.e/f,2);$("ffT4").textContent=fa(I.T4.e/f,2);}
+  r.addEventListener("input",up);up();})();
+(function(){const L={T1:["E = (1.5 + 4×3 + 5) / 6","  = (1.5 + 12 + 5) / 6 = 18.5 / 6 = <span class='r'>3.08</span>","σ = (5 − 1.5) / 6 = 3.5 / 6 = <span class='r'>0.58</span>","E <bdi>تقویمی</bdi> = 3.08 ÷ 0.7 = <span class='r'>4.40</span>","σ <bdi>تقویمی</bdi> = 0.58 ÷ 0.7 = <span class='r'>0.83</span>"],
+   T4:["E = (1.5 + 4×3 + 8) / 6","  = 21.5 / 6 = <span class='r'>3.58</span>","σ = (8 − 1.5) / 6 = 6.5 / 6 = <span class='r'>1.08</span>","E <bdi>تقویمی</bdi> = 3.58 ÷ 0.7 = <span class='r'>5.12</span>","σ <bdi>تقویمی</bdi> = 1.08 ÷ 0.7 = <span class='r'>1.55</span>"],
+   E1:["E = (1 + 4×10 + 30) / 6","  = 71 / 6 = <span class='r'>11.83</span>","σ = (30 − 1) / 6 = 29 / 6 = <span class='r'>4.83</span>","<span dir='rtl' style='display:inline-block'>عددهای وابستگی بیرونی از ابتدا تقویمی‌اند و تبدیل نمی‌شوند.</span>"]};
+  const box=$("calcLines");let key="T1",k=0;
+  function render(){box.innerHTML="";L[key].forEach(l=>H("div",{class:"ln"},box,l.replace(/^  /,"&nbsp;&nbsp;&nbsp;&nbsp;")));k=0;show();}
+  function show(){[...box.children].forEach((e,i)=>e.classList.toggle("show",i<=k));$("calcNext").toggleAttribute("disabled",k>=L[key].length-1);}
+  $("calcNext").onclick=()=>{k++;show();};$("calcReset").onclick=render;
+  document.querySelectorAll("#calcPick button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#calcPick button").forEach(x=>x.classList.remove("on"));b.classList.add("on");key=b.dataset.k;render();});render();})();
+(function(){const tb=$("fullTable");ORDER.forEach(id=>{const it=I[id];H("tr",{},tb,`<td>${idSpan(id)}</td><td>${pill(it.type)}</td><td class="num">${fa(it.e,2)}</td><td class="num">${fa(it.s,2)}</td><td>${it.type==="ext"?"بدون تبدیل":"تقسیم بر ۰٫۷"}</td><td class="num">${fa(it.ec,2)}</td><td class="num">${fa(it.sc,2)}</td><td class="num">${fa(it.v,2)}</td>`);});})();
+
+/* ---------- STEP 8 ---------- */
+(function(){const tb=$("fpTable");FP_ORDER.forEach(id=>{const it=I[id];const pre=it.pre.length?faList(it.pre.map(p=>`${idSpan(p)} (${fa(I[p].fin,2)})`)):"ندارد";
+  H("tr",{class:id==="T10"?"hot":""},tb,`<td>${idSpan(id)}</td><td>${pre}</td><td class="num">${fa(it.start,2)}</td><td>${it.det?idSpan(it.det):"ندارد"}</td><td class="num">${fa(it.ec,2)}</td><td class="num">${id==="T10"?"<b>"+fa(it.fin,2)+"</b>":fa(it.fin,2)}</td>`);});})();
+(function(){const svg=$("ganttSvg");const x0=40,x1=860,D=32,sc=(x1-x0)/D,X=d=>x0+d*sc;
+  const ROWS=[["دولوپر A",["S1","T9","idleA","T3","T4","T8"],C.sageL],["دولوپر B",["T1","T2","T6","T7","T5","idleB","T10"],C.yellowL],["تیم X",["E1"],C.orangeL],["تیم موبایل",["E2"],C.orangeL]];
+  const IDLE={idleA:[I.T9.fin,I.T3.start],idleB:[I.T5.fin,I.T10.start]};
+  for(let d=0;d<=D;d+=2)S("line",{x1:X(d),x2:X(d),y1:30,y2:310,stroke:C.ink,opacity:.07},svg);
+  axis(svg,x0,x1,310,0,D,2,{label:"روز کاری",fs:13});
+  const blocks={};
+  ROWS.forEach(([name,ids,col],r)=>{const y=44+r*66;S("text",{x:990,y:y+28,"text-anchor":"end","font-size":15,"font-weight":800},svg,name);
+    ids.forEach(id=>{let s,f,fill=col,label=id;if(IDLE[id]){[s,f]=IDLE[id];fill="url(#hatch)";label="انتظار";}else{s=I[id].start;f=I[id].fin;}
+      const g=S("g",{},svg);const rc=S("rect",{x:X(s),y,width:(f-s)*sc,height:42,rx:8,fill,stroke:C.ink,"stroke-width":2},g);
+      const tx=S("text",{x:X((s+f)/2),y:y+27,"text-anchor":"middle","font-size":IDLE[id]?12:15,"font-weight":900,direction:IDLE[id]?"rtl":"ltr",fill:IDLE[id]?C.soft:C.ink},g,(IDLE[id]&&(f-s)*sc<50)?"":label);
+      blocks[id]={s,f,rc,tx,y};});});
+  const cursor=S("line",{x1:X(0),x2:X(0),y1:30,y2:310,stroke:C.red,"stroke-width":2.5,opacity:0},svg);
+  const endL=S("g",{},svg);S("line",{x1:X(EP),x2:X(EP),y1:24,y2:310,stroke:C.green,"stroke-width":2.5,"stroke-dasharray":"6 4"},endL);
+  S("text",{x:X(EP)+6,y:22,"text-anchor":"start","font-size":13.5,"font-weight":800,fill:C.green},endL,"پایان پروژه: روز "+fa(EP,2));
+  const arrG=S("g",{},svg);let raf=null,tmr=[];
+  function full(){cancelAnimationFrame(raf);tmr.forEach(clearTimeout);tmr=[];arrG.innerHTML="";cursor.setAttribute("opacity",0);
+    Object.values(blocks).forEach(b=>{b.rc.setAttribute("width",(b.f-b.s)*sc);b.tx.setAttribute("opacity",1);b.rc.setAttribute("stroke",C.ink);b.rc.setAttribute("stroke-width",2);});endL.setAttribute("opacity",1);
+    $("ganttCap").textContent="دولوپر A از روز ۵٫۷۱ تا ۶٫۹۰ منتظر تمام شدن T2 می‌ماند و دولوپر B از روز ۱۵٫۹۵ تا ۲۳٫۶۹ منتظر تمام شدن T8 است.";wrapLatin($("ganttCap"));}
+  function play(){full();endL.setAttribute("opacity",0);const T=reduce?1:7000,t0=performance.now();cursor.setAttribute("opacity",1);
+    function fr(now){const f=Math.min(1,(now-t0)/T),t=f*EP;cursor.setAttribute("x1",X(t));cursor.setAttribute("x2",X(t));
+      Object.values(blocks).forEach(b=>{const w=Math.max(0,Math.min(t,b.f)-b.s)*sc;b.rc.setAttribute("width",w);b.tx.setAttribute("opacity",t>=b.f?1:0);});
+      if(f<1)raf=requestAnimationFrame(fr);else{cursor.setAttribute("opacity",0);endL.setAttribute("opacity",1);}}raf=requestAnimationFrame(fr);}
+  function crit(){full();const seq=["T10","T8","T4","T3","T2","T1"];Object.entries(blocks).forEach(([id,b])=>{if(!seq.includes(id))b.rc.setAttribute("opacity",1);});
+    seq.forEach((id,i)=>{tmr.push(setTimeout(()=>{const b=blocks[id];b.rc.setAttribute("stroke",C.red);b.rc.setAttribute("stroke-width",4.5);
+      if(i>0){const nb=blocks[seq[i-1]];const xa=X(nb.s),ya=nb.y+21,xb=X(b.f),yb=b.y+21;
+        const p=S("path",{d:`M${xa},${ya} C ${xa-30},${ya} ${xb+30},${yb} ${xb+3},${yb}`,fill:"none",stroke:C.red,"stroke-width":3,"marker-end":"url(#arrO)"},arrG);drawIn(p,500);}
+      if(i===seq.length-1){$("ganttCap").textContent="مسیر بحرانی با بازگشت از T10 به پیش‌نیاز تعیین‌کننده‌ی هر آیتم به دست آمد: T1، T2، T3، T4، T8 و T10.";wrapLatin($("ganttCap"));}},reduce?0:i*750));});}
+  $("ganttPlay").onclick=play;$("ganttCrit").onclick=crit;$("ganttReset").onclick=full;
+  observeOnce(svg,()=>{});})();
+(function(){const svg=$("cpSvg");const sc=900/EP;let x=960;
+  CP.forEach((id,i)=>{const w=I[id].ec*sc;x-=w;S("rect",{x:x+3,y:24,width:w-6,height:52,rx:10,fill:id==="T4"?C.orangeL:C.yellowL,stroke:C.red,"stroke-width":3,filter:"url(#rough)"},svg);
+    S("text",{x:x+w/2,y:48,"text-anchor":"middle","font-size":17,"font-weight":900,direction:"ltr"},svg,id);S("text",{x:x+w/2,y:68,"text-anchor":"middle","font-size":13,fill:C.soft},svg,fa(I[id].ec,2));
+    if(i<CP.length-1)S("path",{d:`M${x+4},50 L${x-4},50`,stroke:C.red,"stroke-width":2.5,"marker-end":"url(#arrO)"},svg);});
+  S("path",{d:`M960,92 Q960,108 940,108 L${510+20},108 Q510,108 510,122 Q510,108 490,108 L80,108 Q60,108 60,92`,fill:"none",stroke:C.ink,"stroke-width":2},svg);
+  S("text",{x:510,y:142,"text-anchor":"middle","font-size":15,"font-weight":900,fill:C.green},svg,"جمع میانگین‌ها: "+fa(EP,2)+" روز");})();
+(function(){const svg=$("sumSvg");const sumS=CP.reduce((a,k)=>a+I[k].sc,0);const sc=300/sumS;
+  const row=(y,label,val,segs,col)=>{S("text",{x:430,y:y+20,"text-anchor":"end","font-size":13.5,"font-weight":800},svg,label);let x=400;
+    segs.forEach(([id,w])=>{x-=w*sc;S("rect",{x,y:y+32,width:w*sc,height:30,fill:col,stroke:C.ink,"stroke-width":1.6},svg);if(w*sc>26)S("text",{x:x+w*sc/2,y:y+52,"text-anchor":"middle","font-size":11,"font-weight":800,direction:"ltr"},svg,id);});
+    S("text",{x:x-8,y:y+53,"text-anchor":"end","font-size":16,"font-weight":900,fill:C.green},svg,fa(val,2));};
+  row(6,"جمع ساده‌ی انحراف معیارها",sumS,CP.map(k=>[k,I[k].sc]),C.orangeL);
+  row(100,"جذر جمع واریانس‌ها",SP,[["σ",SP]],C.sage);
+  S("text",{x:430,y:212,"text-anchor":"end","font-size":12.5,fill:C.soft},svg,"هر دو عدد بر حسب روز تقویمی‌اند.");})();
+(function(){const tb=$("cpTable");CP.forEach(id=>{const it=I[id];H("tr",{class:id==="T4"?"hot":""},tb,`<td>${idSpan(id)}</td><td class="num">${fa(it.ec,2)}</td><td class="num">${fa(it.v,2)}</td><td class="num">${id==="T4"?"<b>"+pc(it.v/VP)+"</b>":pc(it.v/VP)}</td>`);});
+  H("tr",{class:"total"},tb,`<td>جمع</td><td class="num">${fa(EP,2)}</td><td class="num">${fa(VP,2)}</td><td class="num">۱۰۰٪</td>`);
+  const svg=$("shareSvg");const mx=Math.max(...CP.map(k=>I[k].v/VP));
+  CP.forEach((id,i)=>{const sh=I[id].v/VP,y=16+i*42,w=300*sh/mx;S("text",{x:425,y:y+21,"text-anchor":"end","font-size":15,"font-weight":900,direction:"ltr"},svg,id);
+    const r=S("rect",{x:370-w,y:y+2,width:w,height:28,rx:7,fill:id==="T4"?C.orange:C.sage,stroke:C.ink,"stroke-width":2},svg);
+    S("text",{x:370-w-8,y:y+22,"text-anchor":"end","font-size":14,"font-weight":800},svg,pc(sh));
+    if(!reduce){r.style.transformOrigin="370px 0";r.style.transformBox="view-box";r.style.transform="scaleX(0)";r.style.transition=`transform .8s ease ${i*.12}s`;observeOnce(svg,()=>r.style.transform="scaleX(1)");}});})();
+(function(){/* normal widget */const svg=$("normSvg"),rN=$("rN");let mode="p";
+  const presets={p:[50,80,85,90,95],d:[28,30,31.5,33,35]};
+  function setMode(m){mode=m;document.querySelectorAll("#nMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+    if(m==="p"){rN.min=50;rN.max=99;rN.step=1;rN.value=85;$("nLabelT").textContent="سطح اطمینان";}else{rN.min=22;rN.max=36;rN.step=0.1;rN.value=31.5;$("nLabelT").textContent="روز پایان";}
+    const pr=$("nPresets");pr.innerHTML="";presets[m].forEach(v=>{const b=H("button",{},pr,m==="p"?"P"+v:fa(v));b.onclick=()=>{rN.value=v;draw();};});draw();}
+  function draw(){let p,day,z;if(mode==="p"){p=+rN.value/100;z=invPhi(p);day=EP+z*SP;$("oN").textContent=fa(+rN.value)+"٪";}else{day=+rN.value;z=(day-EP)/SP;p=Phi(z);$("oN").textContent=fa(day,1);}
+    $("oZ").textContent=fa(z,2);$("oDay").textContent=fa(day,2);$("oP").textContent=pc(p,1);
+    svg.innerHTML="";const X=axis(svg,40,860,240,20,38,1,{label:"روز کاری",fs:12});
+    bellArea(svg,X,240,190,EP,SP,20,Math.max(20,Math.min(38,day)),{fill:C.sageL});bell(svg,X,240,190,EP,SP,20,38);
+    S("line",{x1:X(EP),x2:X(EP),y1:240,y2:44,stroke:C.ink,"stroke-width":1.6,"stroke-dasharray":"4 4"},svg);
+    S("text",{x:X(EP),y:36,"text-anchor":"middle","font-size":13,"font-weight":800,fill:C.soft},svg,"میانگین "+fa(EP,2));
+    if(day>=20&&day<=38){S("line",{x1:X(day),x2:X(day),y1:240,y2:60,stroke:C.orange,"stroke-width":3},svg);
+      S("rect",{x:X(day)-46,y:62,width:92,height:44,rx:9,fill:C.orange,stroke:C.ink,"stroke-width":2},svg);
+      S("text",{x:X(day),y:80,"text-anchor":"middle","font-size":13,"font-weight":900,fill:"#fff"},svg,"روز "+fa(day,2));
+      S("text",{x:X(day),y:99,"text-anchor":"middle","font-size":13,"font-weight":900,fill:"#fff"},svg,"احتمال "+pc(p,0));}
+    for(let k=1;k<=2;k++){[-1,1].forEach(sg=>{const d=EP+sg*k*SP;S("text",{x:X(d),y:258+12,"text-anchor":"middle","font-size":0},svg,"");});}}
+  rN.addEventListener("input",draw);document.querySelectorAll("#nMode button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode("p");})();
+(function(){const svg=$("mergeSvg");const x0=110,y0=30,s=260;
+  S("rect",{x:x0,y:y0,width:s,height:s,fill:C.card,stroke:C.ink,"stroke-width":2.5},svg);
+  S("rect",{x:x0+s*.15,y:y0,width:s*.85,height:s,fill:C.sage,opacity:.55},svg);
+  S("rect",{x:x0,y:y0+s*.15,width:s,height:s*.85,fill:C.yellow,opacity:.5},svg);
+  S("rect",{x:x0+s*.15,y:y0+s*.15,width:s*.85,height:s*.85,fill:"none",stroke:C.green,"stroke-width":3.5,"stroke-dasharray":"8 5"},svg);
+  S("rect",{x:x0,y:y0,width:s,height:s,fill:"none",stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},svg);
+  S("text",{x:x0+s*.575,y:y0+s*.55,"text-anchor":"middle","font-size":15,"font-weight":900},svg,"هر دو مسیر به موقع");
+  S("text",{x:x0+s*.575,y:y0+s*.55+26,"text-anchor":"middle","font-size":18,"font-weight":900,fill:C.green,direction:"ltr"},svg,"۰٫۸۵ × ۰٫۸۵ ≈ ۰٫۷۲");
+  S("text",{x:x0+s*.575,y:y0+s+24,"text-anchor":"middle","font-size":13.5,"font-weight":800},svg,"مسیر اول به موقع (۸۵٪)");
+  S("text",{x:x0-10,y:y0+s*.575,"text-anchor":"end","font-size":13.5,"font-weight":800},svg,"مسیر دوم");S("text",{x:x0-10,y:y0+s*.575+20,"text-anchor":"end","font-size":13.5,"font-weight":800},svg,"به موقع (۸۵٪)");
+  const svg2=$("mpSvg"),r=$("rMP");function up(){const n=+r.value;$("oMP").textContent=fa(n);svg2.innerHTML="";
+    for(let k=1;k<=6;k++){const p=Math.pow(.85,k),x=420-k*66,h=110*p;S("rect",{x,y:120-h,width:50,height:h,rx:6,fill:k===n?C.orange:C.sageL,stroke:C.ink,"stroke-width":2},svg2);
+      S("text",{x:x+25,y:114-h,"text-anchor":"middle","font-size":12.5,"font-weight":800},svg2,pc(p));S("text",{x:x+25,y:140,"text-anchor":"middle","font-size":12.5,fill:C.soft},svg2,fa(k)+" مسیر");}
+    S("text",{x:430,y:164,"text-anchor":"end","font-size":13.5,"font-weight":900,fill:C.green},svg2,"احتمال به موقع رسیدن همه‌ی "+fa(n)+" مسیر: "+pc(Math.pow(.85,n)));}
+  r.addEventListener("input",up);up();})();
+(function(){const svg=$("pathsSvg");const PATHS=[["مسیر بحرانی",CP],["مسیر تیم X",["E1","T5","T10"]],["مسیر تیم موبایل",["E2","T10"]],["زنجیره‌ی دولوپر B",["T1","T2","T6","T7","T5","T10"]]];
+  const X=axis(svg,20,320,215,0,36,6,{fs:12});const day=31.4;
+  PATHS.forEach(([n,ks],i)=>{const e=ks.reduce((a,k)=>a+I[k].ec,0),s=Math.sqrt(ks.reduce((a,k)=>a+I[k].v,0));const y=18+i*48;const p=Phi((day-e)/s);
+    S("text",{x:432,y:y+14,"text-anchor":"end","font-size":12.5,"font-weight":800},svg,n);S("text",{x:432,y:y+32,"text-anchor":"end","font-size":12,fill:C.green,"font-weight":800},svg,"احتمال "+(p>.9995?"≈ ۱":fa(p,3)));
+    S("rect",{x:X(e-s),y:y+4,width:X(e+s)-X(e-s),height:26,fill:C.yellowL,opacity:.8},svg);
+    S("rect",{x:X(0),y:y+8,width:X(e)-X(0),height:18,rx:6,fill:i?C.sageL:C.orangeL,stroke:C.ink,"stroke-width":1.8},svg);});
+  S("line",{x1:X(day),x2:X(day),y1:8,y2:215,stroke:C.red,"stroke-width":2.5,"stroke-dasharray":"6 4"},svg);})();
+(function(){const svg=$("slackSvg");const X=axis(svg,40,900,330,0,32,2,{label:"روز",fs:13});const m=I.E1.ec,s=I.E1.sc,late=I.T10.start-I.T5.ec;
+  bellArea(svg,X,150,110,m,s,0,32,{fill:C.orangeL,opacity:.35});bellArea(svg,X,150,110,m,s,late,32,{fill:C.orange,stroke:"none"});bell(svg,X,150,110,m,s,0,32,{stroke:C.orange,"stroke-width":2.6});
+  S("text",{x:X(25),y:118,"text-anchor":"middle","font-size":13.5,"font-weight":800,fill:C.red},svg,"احتمال حدود ۲٪");
+  S("text",{x:X(m),y:28,"text-anchor":"middle","font-size":13.5,"font-weight":800,fill:C.soft},svg,"توزیع روز تحویل E1");
+  const y=196;S("text",{x:990,y:y+24,"text-anchor":"end","font-size":14,"font-weight":800},svg,"زنجیره‌ی E1");
+  S("rect",{x:X(0),y,width:X(m)-X(0),height:38,rx:8,fill:C.orangeL,stroke:C.ink,"stroke-width":2},svg);S("text",{x:X(m/2),y:y+25,"text-anchor":"middle","font-size":15,"font-weight":900,direction:"ltr"},svg,"E1");
+  S("rect",{x:X(m),y,width:X(late)-X(m),height:38,rx:8,fill:"url(#hatch)",stroke:C.ink,"stroke-width":2,"stroke-dasharray":"5 4"},svg);
+  S("text",{x:X((m+late)/2),y:y+25,"text-anchor":"middle","font-size":14,"font-weight":900,fill:C.green},svg,"شناوری "+fa(late-m,2)+" روز");
+  S("rect",{x:X(late),y,width:X(I.T10.start)-X(late),height:38,rx:8,fill:C.sageL,stroke:C.ink,"stroke-width":2,"stroke-dasharray":"5 4"},svg);S("text",{x:X(late+I.T5.ec/2),y:y+25,"text-anchor":"middle","font-size":14,"font-weight":900,direction:"ltr"},svg,"T5");
+  S("rect",{x:X(I.T10.start),y,width:X(I.T10.fin)-X(I.T10.start),height:38,rx:8,fill:C.yellowL,stroke:C.red,"stroke-width":3.5},svg);S("text",{x:X((I.T10.start+I.T10.fin)/2),y:y+25,"text-anchor":"middle","font-size":15,"font-weight":900,direction:"ltr"},svg,"T10");
+  S("line",{x1:X(late),x2:X(late),y1:40,y2:250,stroke:C.red,"stroke-width":2.5},svg);S("text",{x:X(late)+6,y:52,"text-anchor":"start","font-size":13.5,"font-weight":800,fill:C.red},svg,"دیرترین پایان مجاز: "+fa(late,2));
+  const f=S("g",{},svg);S("use",{href:"#i-flag",x:X(15)-6,y:248,width:28,height:38,style:"color:"+C.yellow},f);
+  S("text",{x:X(15),y:300,"text-anchor":"middle","font-size":0},svg,"");
+  S("path",{d:`M${X(15)},268 L${X(15)},276 L${X(late)},276 L${X(late)},268`,fill:"none",stroke:C.green,"stroke-width":2.5},svg);
+  S("text",{x:X(15)-8,y:274,"text-anchor":"end","font-size":13.5,"font-weight":800},svg,"پیگیری جدی در روز ۱۵");
+  S("text",{x:X((15+late)/2),y:296,"text-anchor":"middle","font-size":13,"font-weight":800,fill:C.green},svg,"حدود شش روز برای راه جایگزین");})();
+
+/* ---------- STEP 9 / 10 ---------- */
+(function(){const svg=$("reportSvg");const stamp=(x,c,a,b)=>{const g=S("g",{transform:`translate(${x},96) rotate(${x<170?-7:6})`},svg);S("circle",{r:70,fill:c,stroke:C.ink,"stroke-width":3,filter:"url(#rough)"},g);S("circle",{r:58,fill:"none",stroke:C.ink,"stroke-width":1.5,"stroke-dasharray":"4 4"},g);
+    S("text",{y:-12,"text-anchor":"middle","font-size":26,"font-weight":900,direction:"ltr"},g,a);S("text",{y:24,"text-anchor":"middle","font-size":20,"font-weight":900},g,b);};
+  stamp(250,C.yellowL,"P50","۲۹ روز");stamp(92,C.sage,"P85","۳۲ روز");
+  S("text",{x:170,y:205,"text-anchor":"middle","font-size":13.5,"font-weight":700,fill:C.soft},svg,"به‌همراه ریسک اصلی، وابستگی‌ها و فرض‌ها");})();
+(function(){const svg=$("waveSvg");let k=0;function draw(){svg.innerHTML="";const W=100,G=8;
+    for(let i=0;i<4;i++){const x=430-(i+1)*(W+G)+G;const st=i-k;
+      S("text",{x:x+W/2,y:26,"text-anchor":"middle","font-size":13,"font-weight":800,fill:C.soft},svg,["هفته‌های ۱ و ۲","هفته‌های ۳ و ۴","هفته‌های ۵ و ۶","هفته‌های ۷ و ۸"][i]);
+      if(st<0){S("rect",{x,y:44,width:W,height:120,rx:10,fill:C.paper,stroke:C.faint,"stroke-width":2},svg);S("use",{href:"#i-check",x:x+30,y:84,width:40,height:40},svg);}
+      else if(st===0){for(let j=0;j<8;j++){const cx=x+(j%2)*52,cy=44+Math.floor(j/2)*31;S("rect",{x:cx,y:cy,width:48,height:27,rx:5,fill:C.sageL,stroke:C.ink,"stroke-width":1.8},svg);}}
+      else if(st===1){for(let j=0;j<3;j++)S("rect",{x,y:44+j*41,width:W,height:37,rx:7,fill:C.yellowL,stroke:C.ink,"stroke-width":2},svg);}
+      else{S("path",{d:`M${x+10},60 C ${x-6},100 ${x+8},160 ${x+40},162 C ${x+80},166 ${x+108},130 ${x+92},90 C ${x+84},56 ${x+30},40 ${x+10},60Z`,fill:C.orangeL,stroke:C.ink,"stroke-width":2,"stroke-dasharray":"6 5",filter:"url(#rough2)"},svg);S("text",{x:x+W/2,y:112,"text-anchor":"middle","font-size":22,"font-weight":900,fill:C.faint},svg,"؟");}}
+    const xNow=430-(k+1)*(W+G)+G+W/2;S("path",{d:`M${xNow},200 L${xNow},176`,stroke:C.red,"stroke-width":3,"marker-end":"url(#arrO)"},svg);S("text",{x:xNow,y:222,"text-anchor":"middle","font-size":14,"font-weight":900,fill:C.red},svg,"اکنون");
+    $("waveBtn").toggleAttribute("disabled",k>=3);}
+  $("waveBtn").onclick=()=>{if(k<3){k++;draw();}};$("waveReset").onclick=()=>{k=0;draw();};draw();})();
+(function(){const svg=$("calibSvg");const cx=220,cy=170,R=118;
+  const ring=S("circle",{cx,cy,r:R,fill:"none",stroke:C.sage,"stroke-width":12,"stroke-dasharray":"22 14"},svg);
+  if(!reduce){const a=S("animateTransform",{attributeName:"transform",type:"rotate",from:`0 ${cx} ${cy}`,to:`360 ${cx} ${cy}`,dur:"30s",repeatCount:"indefinite"},ring);}
+  const N=[["تخمین سه‌نقطه‌ای",0,C.yellowL],["اجرای کار",90,C.sageL],["ثبت زمان واقعی",180,C.orangeL],["مقایسه و اصلاح",270,C.yellow]];
+  N.forEach(([t,ang,c],i)=>{const a=(ang-90)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);S("rect",{x:x-66,y:y-22,width:132,height:44,rx:20,fill:c,stroke:C.ink,"stroke-width":2.5,filter:"url(#rough)"},svg);S("text",{x,y:y+6,"text-anchor":"middle","font-size":14.5,"font-weight":900},svg,t);
+    const a2=(ang-45)*Math.PI/180;S("path",{d:`M${cx+(R-2)*Math.cos(a2-.12)},${cy+(R-2)*Math.sin(a2-.12)} A ${R} ${R} 0 0 1 ${cx+(R-2)*Math.cos(a2+.12)},${cy+(R-2)*Math.sin(a2+.12)}`,fill:"none",stroke:C.ink,"stroke-width":3,"marker-end":"url(#arr)"},svg);});
+  S("text",{x:cx,y:cy+8,"text-anchor":"middle","font-size":22,"font-weight":900,fill:C.green},svg,"واسنجی");})();
+(function(){const svg=$("msSvg");const X=axis(svg,40,940,190,0,32,2,{fs:13});
+  S("rect",{x:X(0),y:178,width:X(EP)-X(0),height:12,rx:6,fill:C.sageL,stroke:C.ink,"stroke-width":1.5},svg);
+  [[I.T4.fin,"مایلستون اول","۱۸٫۹"],[I.T8.fin,"مایلستون دوم","۲۳٫۷"],[EP,"مایلستون سوم","۲۸٫۸"]].forEach(([d,t,v])=>{S("use",{href:"#i-flag",x:X(d)-6,y:120,width:40,height:56,style:"color:"+C.green2},svg);S("text",{x:X(d)+4,y:110,"text-anchor":"middle","font-size":13.5,"font-weight":900},svg,t);S("text",{x:X(d)+4,y:92,"text-anchor":"middle","font-size":13,"font-weight":800,fill:C.green},svg,"روز "+v);});
+  const dia=(d,y,t1,t2)=>{S("path",{d:`M${X(d)},${y-12} L${X(d)+12},${y} L${X(d)},${y+12} L${X(d)-12},${y}Z`,fill:C.yellow,stroke:C.ink,"stroke-width":2},svg);S("text",{x:X(d),y:y-22,"text-anchor":"middle","font-size":13,"font-weight":800},svg,t1);if(t2)S("text",{x:X(d),y:y-40,"text-anchor":"middle","font-size":13,"font-weight":800},svg,t2);};
+  dia(I.S1.fin,160,"تخمین دوباره‌ی T3 و T4","پایان S1");
+  S("text",{x:X(9),y:40,"text-anchor":"middle","font-size":13,"font-weight":800,fill:C.soft},svg,"هر زمان که تیم X یا تیم موبایل تاریخ تعهد اعلام کنند، تخمین بازنگری می‌شود.");
+  S("text",{x:X(EP),y:240,"text-anchor":"middle","font-size":12.5,"font-weight":800,fill:C.green},svg,"ثبت زمان‌های واقعی برای واسنجی");})();
+
+/* ---------- glossary ---------- */
+const GL=[["تخمین","پیش‌بینی آگاهانه و منطقی زمان و منابع لازم برای انجام کارهای یک پروژه، بر پایه‌ی اطلاعات موجود و تجربه‌های گذشته."],
+["تخمین سه‌نقطه‌ای","روشی که برای هر کار سه عدد خوش‌بینانه، محتمل‌ترین و بدبینانه می‌گیرد و از آن‌ها میانگین و میزان عدم قطعیت را حساب می‌کند."],
+["روش PERT","روشی برای برنامه‌ریزی پروژه که فرمول‌های میانگین و انحراف معیار در تخمین سه‌نقطه‌ای از آن گرفته شده‌اند. نام آن از عبارت Program Evaluation and Review Technique گرفته شده است."],
+["تخمین خوش‌بینانه (BC)","زمان انجام کار در حالتی که همه چیز خوب پیش برود."],["محتمل‌ترین تخمین (ML)","زمانی که انجام کار معمولاً طول می‌کشد."],
+["تخمین بدبینانه (WC)","زمان انجام کار در حالتی که مشکلات قابل تصور پیش بیاید. این عدد بروز فاجعه را در بر نمی‌گیرد."],
+["میانگین مورد انتظار (E)","زمانی که اگر کار بارها انجام شود، به طور میانگین صرف آن می‌شود. از فرمول <span class=\"lt\">E = (BC + 4×ML + WC) / 6</span> به دست می‌آید."],
+["انحراف معیار (σ)","اندازه‌ی عدم قطعیت درباره‌ی زمان انجام یک کار. از فرمول <span class=\"lt\">σ = (WC − BC) / 6</span> به دست می‌آید. هرچه بزرگ‌تر باشد، زمان انجام کار نامطمئن‌تر است."],
+["واریانس (σ²)","مجذور انحراف معیار. برای به دست آوردن عدم قطعیت مجموعه‌ای از کارها، واریانس‌های آن‌ها با هم جمع می‌شوند."],
+["توزیع نرمال","توزیعی با منحنی زنگوله‌ای شکل. جمع تعداد زیادی مقدار تصادفی مستقل تقریباً از این توزیع پیروی می‌کند."],
+["ضریب z","عددی که نشان می‌دهد یک مقدار چند برابر انحراف معیار از میانگین فاصله دارد. برای مثال z برابر ۱٫۰۴ به این معناست که مقدار ۱٫۰۴ برابر σ بالاتر از میانگین است."],
+["سطح اطمینان (P50، P85، P95)","روزی که پروژه به ترتیب با احتمال ۵۰٪، ۸۵٪ یا ۹۵٪ تا آن روز تمام می‌شود."],
+["روز کاری ایده‌آل","روزی که فرد فقط روی یک کار تمرکز دارد و جلسه یا وقفه‌ای در کارش پیش نمی‌آید."],
+["روز کاری تقویمی","یک روز کاری واقعی در تقویم که جلسه‌ها و وقفه‌های معمول را هم در بر می‌گیرد."],
+["ضریب تمرکز (Focus Factor)","سهمی از روز کاری تقویمی که واقعاً صرف کار پروژه می‌شود. روز تقویمی از تقسیم روز ایده‌آل بر این ضریب به دست می‌آید."],
+["کار تمام‌شده (Done)","کاری که کد آن نوشته شده، تست‌هایش نوشته و اجرا شده، کد ریویو شده و در شاخه‌ی اصلی ادغام شده است."],
+["آیتم کاری","هر یک از قطعه‌های کوچکی که راه‌حل برای تخمین و انجام به آن‌ها شکسته می‌شود."],
+["آیتم توسعه","آیتم کاری که تیم خودمان انجام می‌دهد و روش انجام آن را می‌داند."],
+["آیتم Spike","کار پژوهشی یا آزمایشی کوتاهی که برای کم کردن یک ابهام، پیش از تخمین یا ساخت کار اصلی، انجام می‌شود."],
+["سقف زمانی (Timebox)","بیشترین زمانی که برای یک Spike در نظر گرفته می‌شود. پس از پایان این زمان، با هر آنچه آموخته شده تصمیم‌گیری می‌شود."],
+["وابستگی بیرونی","کاری که تیم دیگری انجام می‌دهد و تیم ما برای پیشبرد پروژه به نتیجه‌ی آن نیاز دارد."],
+["تاریخ پیگیری جدی (Escalation)","تاریخی که اگر تا آن زمان وابستگی بیرونی تحویل نشده باشد، موضوع به سطح مدیریتی بالاتر برده می‌شود یا راه جایگزین آغاز می‌شود."],
+["راه جایگزین (Plan B)","راهی که در صورت شکست یا تأخیر راه اصلی به کار گرفته می‌شود."],
+["فرض","گزاره‌ای که درستی آن هنوز تأیید نشده، اما برای ادامه‌ی کار درست در نظر گرفته می‌شود. اگر نادرست بودن آن معلوم شود، تخمین باید دوباره محاسبه شود."],
+["فهرست وارسی (چک‌لیست)","فهرستی از دسته‌های کار که پیش از تخمین مرور می‌شود تا کارهای جاافتاده پیدا شوند."],
+["پیش‌نیاز","آیتمی که باید پیش از شروع یک آیتم دیگر تمام شده باشد."],
+["پیش‌نیاز تعیین‌کننده","پیش‌نیازی که دیرتر از بقیه تمام می‌شود و زمان شروع آیتم را تعیین می‌کند."],
+["زمان‌بندی رو به جلو (Forward Pass)","محاسبه‌ی زمان شروع و پایان هر آیتم از ابتدای پروژه به سمت جلو."],
+["مسیر بحرانی (Critical Path)","طولانی‌ترین زنجیره‌ی آیتم‌های وابسته به هم در پروژه. هر تأخیری در آیتم‌های این زنجیره به همان اندازه پایان پروژه را عقب می‌اندازد."],
+["شناوری (Slack)","مقدار زمانی که یک آیتم خارج از مسیر بحرانی می‌تواند دیرتر تمام شود، بدون آنکه پایان پروژه عقب بیفتد."],
+["اثر ادغام (Merge Bias)","کاهش احتمال به موقع تمام شدن پروژه هنگامی که چند مسیر موازی به یک نقطه می‌رسند."],
+["مایلستون","نقطه‌ای قابل اندازه‌گیری در پروژه که در آن بخش مشخصی از کار تحویل شده است."],
+["برنامه‌ریزی موج‌وار (Rolling Wave)","شیوه‌ای از برنامه‌ریزی که در آن کارهای نزدیک با جزئیات کامل و کارهای دور با جزئیات کمتر برنامه‌ریزی می‌شوند و با پیشرفت پروژه، کارهای دور هم به‌تدریج دقیق‌تر می‌شوند."],
+["واسنجی (Calibration)","مقایسه‌ی تخمین‌ها با زمان‌های واقعی و اصلاح شیوه‌ی تخمین بر اساس این مقایسه."],
+["مقدار پایه (Baseline)","مقدار یک معیار پیش از ایجاد تغییر، برای اندازه‌گیری اثر آن تغییر."],
+["معیار موفقیت","عددی قابل اندازه‌گیری که نشان می‌دهد پروژه به هدف خود رسیده است یا نه."],
+["پرچم قابلیت (Feature flag)","کلیدی در کد که یک قابلیت را بدون انتشار دوباره‌ی نرم‌افزار روشن یا خاموش می‌کند و برای انتشار تدریجی، مثلاً انبار به انبار، به کار می‌رود."],
+["زمان پیاده‌روی (Walking Time)","زمانی که پیکر صرف راه رفتن میان لوکیشن‌های انبار می‌کند."],
+["پیکر (Picker)","کارمند انبار که کالاهای یک سفارش را از قفسه‌ها برمی‌دارد."],
+["مسئله‌ی فروشنده‌ی دوره‌گرد (TSP)","مسئله‌ی یافتن کوتاه‌ترین مسیری که از همه‌ی نقطه‌های داده‌شده عبور کند."],
+["اسکریپت اتمی","برنامه‌ی کوتاهی که درون پایگاه داده و به‌صورت اتمی اجرا می‌شود، یعنی در طول اجرای آن هیچ دستور دیگری اجرا نمی‌شود."]];
+(function(){const g=$("gloss");GL.forEach(([t,d])=>H("div",{class:"g","data-k":(t+" "+d.replace(/<[^>]+>/g,"")).toLowerCase()},g,`<b>${t}</b><p>${d}</p>`));
+  const norm=s=>s.toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ");
+  $("glossSearch").addEventListener("input",e=>{const q=norm(e.target.value.trim());g.querySelectorAll(".g").forEach(el=>el.classList.toggle("hide",q&&!norm(el.dataset.k).includes(q)));});})();
+
+/* ---------- nav, progress, reveal ---------- */
+(function(){const dots=$("stepdots");for(let i=1;i<=10;i++)H("a",{href:"#step-"+i,class:i>=7?"calc":"",title:STEP_T[i-1]},dots,fa(i));
+  const secs=[...document.querySelectorAll("section[id], .hero")];const navA=[...document.querySelectorAll("#nav a")];const dA=[...dots.children];
+  const onScroll=()=>{const h=document.documentElement;$("progress").style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+"%";
+    $("toTop").classList.toggle("show",h.scrollTop>900);let cur=null;secs.forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id;});
+    dA.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur));
+    const grp=cur&&cur.startsWith("step-")?"step-1":cur;navA.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+grp));};
+  window.addEventListener("scroll",onScroll,{passive:true});onScroll();$("toTop").onclick=()=>window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  const els=document.querySelectorAll(".rv");if("IntersectionObserver" in window&&!reduce){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target);}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});els.forEach(e=>o.observe(e));}else els.forEach(e=>e.classList.add("in"));})();
+
+["ganttSvg","dagSvg","slackSvg","rangesSvg","msSvg","optSvg","cpSvg","normSvg","tpSvg"].forEach(id=>$(id).classList.add("wide"));
+requestAnimationFrame(()=>["ganttSvg","slackSvg","rangesSvg","msSvg"].forEach(id=>{const p=$(id).closest("figure");if(p&&p.scrollWidth>p.clientWidth)p.scrollLeft=-p.scrollWidth;}));
+wrapLatin(document.body);
+})();
+</script>
+</body>
+</html>
